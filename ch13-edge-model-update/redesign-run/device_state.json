@@ -1,0 +1,7 @@
+{
+  "desired": "motion-r2",
+  "confirmed": "motion-r2",
+  "port": "/dev/cu.usbmodem31101",
+  "last_confirmed": "motion-r2",
+  "updated_utc": "2026-12-07T19:02:22+00:00"
+}

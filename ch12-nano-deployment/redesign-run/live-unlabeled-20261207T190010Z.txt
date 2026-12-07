@@ -1,0 +1,12 @@
+# host_utc=2026-12-07T19:00:10+00:00 gesture=None seconds=12
+LIVE begin (first classification after 256 samples, sample rate dependent)
+LIVE stationary stationary=0.94 periodic=0.04 impact=0.02 | rms=0.0005 crest=2.87 dom=0.90Hz fs=115.8 feat_us=662 invoke_us=108
+LIVE stationary stationary=0.93 periodic=0.01 impact=0.05 | rms=0.0005 crest=3.86 dom=4.96Hz fs=115.4 feat_us=659 invoke_us=108
+LIVE stationary stationary=0.93 periodic=0.01 impact=0.07 | rms=0.0004 crest=3.83 dom=7.21Hz fs=115.4 feat_us=633 invoke_us=108
+LIVE stationary stationary=0.95 periodic=0.01 impact=0.05 | rms=0.0004 crest=3.60 dom=5.86Hz fs=115.4 feat_us=641 invoke_us=126
+LIVE stationary stationary=0.95 periodic=0.03 impact=0.02 | rms=0.0004 crest=2.95 dom=0.90Hz fs=115.4 feat_us=633 invoke_us=108
+LIVE stationary stationary=0.94 periodic=0.04 impact=0.02 | rms=0.0004 crest=3.27 dom=0.90Hz fs=115.4 feat_us=643 invoke_us=108
+LIVE stationary stationary=0.97 periodic=0.01 impact=0.02 | rms=0.0004 crest=2.66 dom=5.86Hz fs=115.4 feat_us=642 invoke_us=108
+LIVE stationary stationary=0.93 periodic=0.01 impact=0.06 | rms=0.0005 crest=3.83 dom=6.76Hz fs=115.4 feat_us=643 invoke_us=108
+LIVE stationary stationary=0.93 periodic=0.02 impact=0.04 | rms=0.0005 crest=3.74 dom=2.25Hz fs=115.3 feat_us=643 invoke_us=108
+LIVE end

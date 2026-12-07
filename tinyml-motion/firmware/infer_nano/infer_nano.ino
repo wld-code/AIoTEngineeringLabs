@@ -125,6 +125,8 @@ static bool rel_ok(float got, float exp) {
   return fabsf(got - exp) <= kTolRelFeature * fabsf(exp) + 1e-12f;
 }
 
+static bool replay_passed = false;
+
 static void replay() {
   Serial.println("REPLAY begin");
   Serial.println("name,rms,crest,dominant_hz,band_power,features,xq,yq,class,expected,feat_us,invoke_us,status");
@@ -177,7 +179,8 @@ static void replay() {
   Serial.print(feat_max);
   Serial.print(" invoke_us_max=");
   Serial.println(inv_max);
-  Serial.println(n_ok == kNumGolden ? "REPLAY STATUS OK" : "REPLAY STATUS FAIL");
+  replay_passed = n_ok == kNumGolden;
+  Serial.println(replay_passed ? "REPLAY STATUS OK" : "REPLAY STATUS FAIL");
 }
 
 // ---------- LIVE ----------
@@ -308,10 +311,12 @@ void loop() {
     } else if (c == 'L' || c == 'l') {
       if (init_error != nullptr || !imu_ok) {
         print_header();
+      } else if (!replay_passed) {
+        Serial.println("ERROR live_requires_replay");
       } else {
         live = !live;
         n_samples = since_last = 0;
-        Serial.println(live ? "LIVE begin (first classification after 256 samples, ~2.2 s)" : "LIVE end");
+        Serial.println(live ? "LIVE begin (first classification after 256 samples, sample rate dependent)" : "LIVE end");
       }
     }
   }

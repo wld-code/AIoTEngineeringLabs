@@ -1,0 +1,93 @@
+{
+  "validation": {
+    "architecture": "4-8-3",
+    "params": 67,
+    "fp32_bytes": 2012,
+    "int8_bytes": 2136,
+    "int8_saving_percent": -6.163021868787277,
+    "fp32_macro_f1": 0.8695382553606239,
+    "int8_macro_f1": 0.8695382553606239,
+    "agreement": 1.0,
+    "max_score_delta": 0.019538521766662598
+  },
+  "test": {
+    "dense": {
+      "accuracy": 0.9803921568627451,
+      "macro_f1": 0.9803751803751805,
+      "per_class": {
+        "stationary": {
+          "precision": 1.0,
+          "recall": 0.9411764705882353,
+          "f1": 0.9696969696969697
+        },
+        "periodic": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "impact": {
+          "precision": 0.9444444444444444,
+          "recall": 1.0,
+          "f1": 0.9714285714285714
+        }
+      },
+      "confusion": [
+        [
+          16,
+          0,
+          1
+        ],
+        [
+          0,
+          17,
+          0
+        ],
+        [
+          0,
+          0,
+          17
+        ]
+      ],
+      "n": 51
+    },
+    "int8": {
+      "accuracy": 0.9803921568627451,
+      "macro_f1": 0.9803751803751805,
+      "per_class": {
+        "stationary": {
+          "precision": 1.0,
+          "recall": 0.9411764705882353,
+          "f1": 0.9696969696969697
+        },
+        "periodic": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "impact": {
+          "precision": 0.9444444444444444,
+          "recall": 1.0,
+          "f1": 0.9714285714285714
+        }
+      },
+      "confusion": [
+        [
+          16,
+          0,
+          1
+        ],
+        [
+          0,
+          17,
+          0
+        ],
+        [
+          0,
+          0,
+          17
+        ]
+      ],
+      "n": 51
+    }
+  }
+}

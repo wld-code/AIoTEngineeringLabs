@@ -1,0 +1,87 @@
+{
+  "session": "guided-s05",
+  "reference": {
+    "model_bytes": 2136,
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "per_class": {
+      "stationary": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "periodic": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "impact": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "confusion": [
+      [
+        17,
+        0,
+        0
+      ],
+      [
+        0,
+        17,
+        0
+      ],
+      [
+        0,
+        0,
+        17
+      ]
+    ],
+    "n": 51
+  },
+  "candidate": {
+    "model_bytes": 2752,
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "per_class": {
+      "stationary": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "periodic": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "impact": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "confusion": [
+      [
+        17,
+        0,
+        0
+      ],
+      [
+        0,
+        17,
+        0
+      ],
+      [
+        0,
+        0,
+        17
+      ]
+    ],
+    "n": 51
+  },
+  "macro_f1_delta": 0.0,
+  "max_macro_f1_loss": 0.02,
+  "max_model_bytes": 4096,
+  "eligible_for_usb_trial": true
+}

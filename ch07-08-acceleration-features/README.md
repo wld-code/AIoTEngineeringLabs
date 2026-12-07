@@ -1,55 +1,24 @@
 # Lab 7–8: From Raw Acceleration to Signal Features
 
-What can four numbers tell you about two seconds of acceleration? Leave a Nano 33 BLE Sense still, slide it back and forth, and tap the table beside it. Check the samples before you cut each recording into windows. The classifier will read the four features you save in `results/lab07-08/features.csv`.
+## Objective
 
-**The recordings and features produced in this lab will be reused in Labs 9–10, 11, 12 and 13.** Lab 9–10 trains on `features.csv`, Lab 11 takes raw windows of the test session as golden vectors, and Lab 12 recomputes the same four features on the Nano.
-
-![The five labs form one artifact chain; this lab turns raw CSV files into features.csv](figures/chain.png)
-
-This lab is the hands-on part of two chapters. Steps 1 to 6 apply Chapter 7, Understanding and Preparing Sensor Data: acquisition, quality check and windowing. Steps 7 to 9 apply Chapter 8, Signal Processing and Feature Extraction.
-
-**The board is optional.** The workspace ships 15 real recordings made on an original Nano 33 BLE Sense, five sessions of the three gestures ([dataset card](../tinyml-motion/datasets/motion-nano-v1/README.md)). Without a board, skip steps 2 and 3. Set `MOTION_DATA` in step 4 to use the published recordings in the remaining shell commands. Every number below comes from these recordings.
-
-| You start from | You hand over to Lab 9–10 |
-| :---- | :---- |
-| A Nano 33 BLE Sense, or the published recordings | `results/lab07-08/features.csv` (one row per window), `quality_report.md`, and the raw recordings with their `manifest.csv` |
+Record three tabletop gestures, check each trial, and turn the accepted acceleration windows into the feature table Lab 9–10 reads. Use the supplied recordings to run the same analysis without a board.
 
 ## Architecture
 
-![Live capture and quality checks or published recordings feed windowing and four-feature extraction](figures/architecture.png)
-
-| Step | Command | Output |
-| :---- | :---- | :---- |
-| 2. Flash and query the board | `scripts/compile.sh`, `scripts/upload.sh`, `capture info` | `INFO` line from the firmware |
-| 3. Record the sessions | `python -m aiot_motion.capture guided --session s01` | `data/manifest.csv`, `data/raw/`, `data/rejected/` |
-| 4–7. Look inside | `python -m aiot_motion.plots ...` or notebook `01_acceleration_features.ipynb` | figures in `results/lab07-08/figures/` |
-| 9. Build the feature table | `python -m aiot_motion.build_features` | `results/lab07-08/features.csv`, `quality_report.md` |
-
-The code lives in the shared workspace [`../tinyml-motion/`](../tinyml-motion/README.md):
-
-| File | Role |
-| :---- | :---- |
-| `firmware/imu_capture/imu_capture.ino` | Board side: answers `INFO`, streams `seq,t_us,ax_g,ay_g,az_g` between `START` and `STOP` |
-| `src/aiot_motion/capture.py` | Computer side: guided session, quality verdict, accept or reject |
-| `src/aiot_motion/recording.py` | Reads the CSV and runs the quality check |
-| `src/aiot_motion/features.py` | Windows and the four features: the reference the firmware copies |
-| `src/aiot_motion/build_features.py` | All accepted recordings → `features.csv` |
-| `src/aiot_motion/plots.py` | The figures of steps 4 to 9, for your own recordings |
+![Capture and quality checks or reference recordings feed windowing and feature extraction](figures/architecture.png)
 
 ## Requirements
 
-| Item | Requirement |
-| :---- | :---- |
-| Board (optional) | Arduino Nano 33 BLE Sense, original (ABX00031) or Rev2 (ABX00069), and a micro-USB **data** cable |
-| Space | A stable table |
-| Host OS | macOS, Linux, or Windows with Git Bash |
-| Software | Installed once by `../tinyml-motion/scripts/setup.sh` ([installation guide](../tinyml-motion/docs/INSTALLATION.md)), Jupyter included |
-
-Estimated time: about 4 hours with a board, 1 hour without.
+- The shared workspace and a terminal. [Install TinyML motion](../tinyml-motion/docs/INSTALLATION.md)
+- For capture, a Nano 33 BLE Sense (original or Rev2) and a micro-USB data cable.
+- For the workstation path, the 15 recordings already in `datasets/motion-nano-v1/`.
 
 ## Procedure
 
-Run every command from `tinyml-motion`.
+Begin at the book repository root. Step 1 enters `tinyml-motion`; stay there for the remaining commands. Without a board, complete step 1 and continue at step 4 with the supplied dataset.
+
+The screenshots below come from the earlier macOS reference run. The exact timings and resource counts depend on your build and board. [Reference run](reference-run/README.md)
 
 ### 1. Prepare the workspace
 
@@ -63,7 +32,9 @@ The setup installs Arduino CLI, the board core, the libraries, Python and Jupyte
 
 ![End of setup.sh: Arduino CLI 1.5.1, core arduino:mbed_nano 4.6.0, Arduino_LSM9DS1 1.1.1, Arduino_BMI270_BMM150 1.2.4, Arduino_TensorFlowLite at commit 7948b85e, Python 3.12.7, TensorFlow 2.21.0, NumPy 2.5.5](screenshots/step-setup.png)
 
-![uv run pytest -q: 49 passed](screenshots/step-tests.png)
+![The current workspace test suite passes on macOS](screenshots/current-tests.png)
+
+This capture shows the full suite after model generation. A fresh setup can skip model-dependent checks until the corresponding labs have run.
 
 ### 2. Upload the capture firmware
 
@@ -73,7 +44,7 @@ Plug in the board and find its serial port. The tool marks it with `<- Arduino`.
 uv run python -m aiot_motion.capture ports
 ```
 
-![The Nano appears as /dev/cu.usbmodem31101 on macOS, marked as an Arduino board](screenshots/step-ports.png)
+![The Nano serial port appears in the current capture tool](screenshots/current-ports.png)
 
 Compile the capture firmware, then upload it.
 
@@ -145,7 +116,7 @@ Follow the prompts for one trial of each gesture.
 
 1. It prints the plan: the three gestures in order, the duration, the folder where the files go, and the sessions already in your dataset with the gestures they still miss.
 2. For each gesture, it shows `GESTURE 1/3`, `2/3`, `3/3`, the recording name (`s01_periodic_t01`) and the instruction. You press Enter, a countdown runs, and for a moving gesture it prints `START THE MOVEMENT NOW` two seconds before recording, so the movement is already established.
-3. After 20 s it prints the quality verdict and asks you to accept or reject the trial. A rejected gesture can be redone at once, with the next trial number.
+3. After 20 s it prints the quality verdict. Accept or reject a valid trial. The tool automatically rejects a trial that fails the quality check and offers the next trial number.
 4. It ends with a summary: each gesture, accepted or rejected, its file path, the complete sessions so far, and the next command to run.
 
 ![Start of guided session s05: the plan lists s01 to s04 as complete, then GESTURE 1/3 stationary is recorded: 2,320 samples in 20.15 s, 115.09 Hz measured, no break, no gap, 17 gap-free windows, VALID, accepted](screenshots/step-guided-start.png)
@@ -298,13 +269,13 @@ Run the cells in order with **Shift + Enter**. Set `DATA = "data"` in the first 
 | 6–7 | The spectrum of a window, then one window per gesture side by side |
 | 8–10 | The full feature table, its distributions, and what Lab 9–10 receives |
 
-![JupyterLab, section 1: the path of the recording, its metadata (hardware, imu_capture, original, LSM9DS1, 119 Hz) and its first eight rows](screenshots/jupyter-01-load.png)
+![The executed notebook shows the selected recording and its first sample rows](screenshots/current-load.png)
 
 *Section 1.* **1** The file read and the metadata saved by the capture tool. **2** The first rows: `t_us` grows by about 8,300 to 8,900 µs, `az_g` holds gravity, about 0.97 g.
 
-![JupyterLab, section 5: the four features computed from the contract formulas, the assert against F.compute, and the two identical columns](screenshots/jupyter-05-features.png)
+![The feature values computed in the notebook match the shared implementation](screenshots/current-features.png)
 
-*Section 5.* **1** The four formulas of step 7, written with NumPy, each with its unit. **2** The `assert` stops the notebook if they differ from `aiot_motion.features`. **3** Both columns agree to the sixth decimal for window 4 of `s01_periodic_t01`.
+*Section 5.* Compare the two columns. The notebook checks that the calculation matches the shared implementation.
 
 ![JupyterLab, section 6: raw window, centred and Hann-weighted window, and its PSD with the 0.5 to 10 Hz band and the dominant frequency at 0.91 Hz](screenshots/jupyter-06-spectrum.png)
 
@@ -315,6 +286,8 @@ Run the cells in order with **Shift + Enter**. Set `DATA = "data"` in the first 
 *Section 9.* The distributions of the whole dataset. `rms_g` and `band_power_g2` separate the three gestures. `dominant_hz` only means something for `periodic`.
 
 *Screenshots: JupyterLab 4.6.6 in Chrome, macOS 15.6, notebook executed top to bottom on the published dataset `motion-nano-v1`.*
+
+![The executed notebook shows the completed session-by-class counts](screenshots/current-export.png)
 
 ### 9. Build and check the feature table
 
@@ -363,7 +336,7 @@ These tests inject faults that are hard to see on a plot:
 
 One test runs a complete guided session against a simulated board. With the board, also query the firmware while the serial monitor holds the port. Then close the monitor and check that `capture info` answers again.
 
-## Expected output
+## Results
 
 | Output | Reference value |
 | :---- | :---- |
@@ -407,7 +380,7 @@ s01_impact_t01,s01,impact,hardware,original,1024,1280,8810354,True,,116.222787,0
 
 Changing any definition (window, axis, band, feature) means redoing the features, the training, the quantization and the board replay.
 
-## Reference run status
+## Reference runs
 
 | Step | Run for this README |
 | :---- | :---- |
@@ -436,25 +409,29 @@ Changing any definition (window, axis, band, feature) means redoing the features
 - Compute the four features on `ay_g` instead of `ax_g` (`F.extract(df, axis="ay_g")` in the notebook) and see which gesture becomes harder to recognize.
 - Lower the band to 0.5–5 Hz in a copy of `features.py` and compare `dominant_hz` for the taps. Any change of contract must then be carried to the firmware.
 
-## Questions
+## Next Lab
 
-1. Why is the board slid along the cable? Base your answer on the axis used to compute the features.
-2. Which features best separate sliding from the other gestures, and taps from stillness? Justify with the figures or the report.
-3. Which defects can the quality check find in a CSV file that are hard to see on an acceleration plot?
-4. Why does the final test use a whole session instead of a random 20 % of the windows?
+Keep `results/lab07-08/features.csv` and the raw dataset together. [Continue to Lab 9–10](../ch09-10-motion-classifier/README.md).
+
+## Companion Repository
+
+[Capture firmware, recordings, notebook and full procedure](https://github.com/wld-code/AIoTEngineeringLabs/tree/main/ch07-08-acceleration-features)
+
+The redesign validation adds a 12-second bench capture on the original Nano. It stays outside the dataset used for training. [Bench evidence](redesign-run/)
+
+## Earlier reference captures
 
 <details>
-<summary>Answers</summary>
+<summary>Open the original screenshots</summary>
 
-1. The model uses only `ax_g`. Sliding along the cable drives the x axis and produces an oscillation visible on that axis. Sliding across it would drive mostly the y axis.
-2. Sliding stands out with a dominant frequency near 0.91 Hz and the highest median RMS and band power. Taps differ from stillness by their crest factor (median 6.037 against 3.217) and their RMS (0.004083 g against 0.000645 g). These medians are landmarks: check the spread in the box plots before drawing a conclusion.
-3. A plot can hide a missing or duplicated sample, a timestamp going backwards, an abnormally long interval, a non-numeric value or a saturation. The quality check examines the values and the differences between the rows of the CSV file.
-4. Neighbouring windows share 128 samples, and all windows of a session share the same setup. A random split would put near-copies of test windows into training and make the score look too good. A held-out session measures how the model does on a setup it has never seen.
+These captures document the earlier reference procedure. Compare current output against the images in the numbered steps.
+
+![uv run pytest -q: 49 passed](screenshots/step-tests.png)
+
+![The Nano appears as /dev/cu.usbmodem31101 on macOS, marked as an Arduino board](screenshots/step-ports.png)
+
+![JupyterLab, section 1: the path of the recording, its metadata (hardware, imu_capture, original, LSM9DS1, 119 Hz) and its first eight rows](screenshots/jupyter-01-load.png)
+
+![JupyterLab, section 5: the four features computed from the contract formulas, the assert against F.compute, and the two identical columns](screenshots/jupyter-05-features.png)
 
 </details>
-
-## Key takeaways
-
-- The sample rate is measured from the board's own timestamps, never assumed. A gap is reported and its windows discarded, never interpolated.
-- A session is one independent setup. One whole session is kept apart for the final test, so overlapping windows never leak into it.
-- Four numbers per 256-sample window, follow the same definitions in Python and in the Nano firmware.

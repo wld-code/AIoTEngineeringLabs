@@ -22,7 +22,7 @@ TFLM_SCHEMA_VERSION = 3
 
 # Operators for which the firmware registers a kernel explicitly.
 # Any other operator is refused at conversion time rather than failing on the board.
-SUPPORTED_OPS = {"FULLY_CONNECTED", "SOFTMAX", "RELU", "RESHAPE", "QUANTIZE", "DEQUANTIZE"}
+SUPPORTED_OPS = {"FULLY_CONNECTED", "SOFTMAX"}
 
 
 @dataclass

@@ -159,19 +159,46 @@ def replay(port: str, out: Path = OUT, timeout_s: float = 15.0) -> tuple[list[st
     return lines, _save("replay", lines, out)
 
 
-def live(port: str, seconds: float, gesture: str | None, out: Path = OUT) -> tuple[list[str], Path]:
+def live(port: str, seconds: float, gesture: str | None, out: Path = OUT, manifest: Path = MANIFEST) -> tuple[list[str], Path]:
     ser = open_port(port)
     try:
+        ser.write(b"R")
+        probe = _read_until(ser, lambda l: l.startswith(("REPLAY STATUS", "ERROR init")), 15)
+        _, summary = parse_replay(probe)
+        if summary.get("status") != "OK" or not check_model(parse_header(probe), manifest)["same_model"]:
+            path = _save("replay", probe, out)
+            raise CaptureError(f"live requires a passing replay and matching model digest; see {path}")
         ser.write(b"L")
         begin = _read_until(ser, lambda l: l.startswith(("LIVE begin", "ERROR")), 3.0)
         if not any(l.startswith("LIVE begin") for l in begin):
             raise CaptureError("the board did not start live mode: " + " | ".join(begin[-3:]))
-        lines = begin + _read_until(ser, lambda l: False, seconds)
+        header = [line for line in probe if line.startswith("#")]
+        lines = header + begin + _read_until(ser, lambda l: False, seconds)
         ser.write(b"L")
         lines += _read_until(ser, lambda l: l.startswith("LIVE end"), 3.0)
     finally:
         ser.close()
     return lines, _save(f"live-{gesture or 'unlabeled'}", lines, out, f"gesture={gesture} seconds={seconds:g}")
+
+
+def dashboard(log: Path, output: Path) -> None:
+    """Render a saved serial session as a local, dependency-free HTML report."""
+    from html import escape
+
+    lines = log.read_text(encoding="utf-8").splitlines()
+    table = parse_live(lines)
+    if table.empty:
+        raise CaptureError("the log contains no live classifications")
+    version = escape(str(parse_header(lines).get("model_version", "unavailable in this log")))
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(
+        '<!doctype html><meta charset="utf-8"><title>Nano motion predictions</title>'
+        '<style>body{font:16px system-ui;margin:2rem;color:#172638}'
+        'table{border-collapse:collapse}th,td{padding:.35rem .65rem;border-bottom:1px solid #ccd3db}'
+        'th{background:#e8f0fa;text-align:left}td{text-align:right}</style>'
+        f'<h1>Nano motion predictions</h1><p>Model {version}</p>{table.to_html(index=False, border=0)}',
+        encoding="utf-8", newline="\n",
+    )
 
 
 def main(argv=None) -> int:
@@ -183,9 +210,13 @@ def main(argv=None) -> int:
     l.add_argument("--seconds", type=float, default=20.0)
     sm = sub.add_parser("summary", help="summarize saved live logs (no board needed)")
     sm.add_argument("logs", nargs="+", type=Path)
+    dash = sub.add_parser("dashboard", help="render a local report from a saved live log")
+    dash.add_argument("log", type=Path)
+    dash.add_argument("--out", type=Path, default=OUT / "dashboard.html")
     for p in (r, l):
         p.add_argument("--port", help="serial port (default: the only Arduino board connected)")
         p.add_argument("--out", type=Path, default=OUT)
+        p.add_argument("--manifest", type=Path, default=MANIFEST)
     a = ap.parse_args(argv)
     if a.cmd == "summary":
         for log in a.logs:
@@ -194,11 +225,15 @@ def main(argv=None) -> int:
             print(f"{log.name}: " + (summary_line(s) if s["n"] else "no LIVE classification"))
         return 0
     try:
+        if a.cmd == "dashboard":
+            dashboard(a.log, a.out)
+            print(a.out)
+            return 0
         port = pick_port(a.port)[0]
         if a.cmd == "replay":
             lines, path = replay(port, a.out)
             header, (table, summary) = parse_header(lines), parse_replay(lines)
-            model = check_model(header)
+            model = check_model(header, a.manifest)
             print(f"board: {header.get('firmware')} {header.get('board_revision')} {header.get('imu')}, "
                   f"model {header.get('model_version')} {header.get('model_bytes')} bytes, "
                   f"arena {header.get('arena_used')}/{header.get('arena_size')} bytes")
@@ -212,7 +247,7 @@ def main(argv=None) -> int:
                   f"{str(model['expected_sha256'])[:16]}...: {'same model' if model['same_model'] else 'DIFFERENT MODEL'}")
             print(f"log: {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}")
             return 0 if summary.get("status") == "OK" and model["same_model"] else 1
-        lines, path = live(port, a.seconds, a.gesture, a.out)
+        lines, path = live(port, a.seconds, a.gesture, a.out, a.manifest)
         s = live_summary(parse_live(lines), a.gesture)
         if not s["n"]:
             print("no LIVE classification received")

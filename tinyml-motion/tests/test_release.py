@@ -83,3 +83,18 @@ def test_unlisted_file_refused(good_release):
     (good_release / "firmware" / "unlisted.bin").write_bytes(b"unexpected")
     with pytest.raises(R.ReleaseError, match="file missing from the manifest: firmware/unlisted.bin"):
         R.validate(good_release)
+
+
+def test_failed_replay_retains_last_confirmed_release(good_release, monkeypatch, tmp_path):
+    import subprocess
+    from aiot_motion import release as R
+
+    monkeypatch.setattr(R, "STATE", tmp_path / "device_state.json")
+    R._write_state({"desired": "previous", "confirmed": "previous"})
+    monkeypatch.setattr(R, "pick_port", lambda port: "test-port")
+    monkeypatch.setattr(R, "arduino_cli", lambda *args: subprocess.CompletedProcess(args, 0, "", ""))
+    monkeypatch.setattr(R.time, "sleep", lambda _: None)
+    monkeypatch.setattr(R, "read_device", lambda _: {"replay": "FAIL", "log": []})
+    assert R.flash(good_release, None, yes=True) == 3
+    assert R.load_state()["confirmed"] is None
+    assert R.load_state()["last_confirmed"] == "previous"

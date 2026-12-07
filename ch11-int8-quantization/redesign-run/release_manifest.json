@@ -1,0 +1,54 @@
+{
+  "model_version": "motion-r1",
+  "model_int8_sha256": "458f18b5d557253d9706be1cba0fa1bd954f7a0f6e3dd798a70e57a298c8c2b0",
+  "model_fp32_sha256": "caa580516ab7a3eca3ba8e323280741fdfd3e8ac08574f58aaff91fc562f2d80",
+  "labels": [
+    "stationary",
+    "periodic",
+    "impact"
+  ],
+  "feature_schema": [
+    "log10(rms_g + 1e-6)",
+    "crest_factor",
+    "dominant_hz",
+    "log10(band_power_g2 + 1e-12)"
+  ],
+  "contract": "docs/DATA_CONTRACT.md v0.3",
+  "train_sessions": [
+    "s01",
+    "s02",
+    "s03",
+    "s04"
+  ],
+  "test_session": "s05",
+  "runtime": "Arduino_TensorFlowLite @7948b85e (per-tensor INT8)",
+  "board": "arduino:mbed_nano:nano33ble@4.6.0",
+  "board_revision": "original (LSM9DS1)",
+  "tolerances": {
+    "rel_feature": 0.0001,
+    "dominant_bins": 1,
+    "input_lsb": 1,
+    "output_lsb": 2
+  },
+  "int8_input": {
+    "name": "serving_default_features:0",
+    "dtype": "int8",
+    "shape": [
+      1,
+      4
+    ],
+    "scale": 0.01870165765285492,
+    "zero_point": -57
+  },
+  "int8_output": {
+    "name": "StatefulPartitionedCall_1:0",
+    "dtype": "int8",
+    "shape": [
+      1,
+      3
+    ],
+    "scale": 0.00390625,
+    "zero_point": -128
+  },
+  "acceptance_status": "not tested on the board"
+}

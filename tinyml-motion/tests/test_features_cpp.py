@@ -19,19 +19,10 @@ GOLD = ROOT / "artifacts/motion/golden_vectors.npz"
 @pytest.mark.skipif(not (FW / "golden.h").exists() or not GOLD.exists(), reason="golden vectors not generated")
 def test_cpp_features_match_python():
     try:
-        cpp = Q.cpp_features()
+        table = Q.verify_cpp_features(GOLD.parent)
     except RuntimeError as e:
         pytest.skip(str(e))
-    gold = np.load(GOLD)
-    assert list(cpp.window) == list(gold["names"])
-    for r, ref in zip(cpp.itertuples(), gold["feat"]):
-        name, df = r.window, r.fs_hz / 256
-        if ref[0] < 1e-6:            # "rms_zero" window: both sides must recognize it
-            assert r.rms_g < 1e-6 and r.crest_factor == r.dominant_hz == r.band_power_g2 == 0.0, name
-            continue
-        for got, exp in ((r.rms_g, ref[0]), (r.crest_factor, ref[1]), (r.band_power_g2, ref[3])):
-            assert got == pytest.approx(exp, rel=1e-4), name
-        assert abs(r.dominant_hz - ref[2]) <= df * 1.0001, name
+    assert len(table) == 8
 
 
 def test_int8_by_hand_matches_litert():

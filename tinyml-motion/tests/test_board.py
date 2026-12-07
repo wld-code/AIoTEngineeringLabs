@@ -61,3 +61,23 @@ def test_summary_of_a_saved_log(tmp_path):
     df, gesture = B.read_log(log)
     assert gesture == "stationary" and len(df) == 2
     assert B.summary_line(B.live_summary(df, gesture)).startswith("2 windows: stationary 1, periodic 0, impact 1; 1/2 stationary")
+
+
+def test_live_refuses_failed_replay_before_sending_live_command(monkeypatch, tmp_path):
+    import pytest
+    from aiot_motion.capture import CaptureError
+
+    commands = []
+
+    class Serial:
+        def write(self, data):
+            commands.append(data)
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(B, "open_port", lambda _: Serial())
+    monkeypatch.setattr(B, "_read_until", lambda *_: ["REPLAY STATUS FAIL"])
+    with pytest.raises(CaptureError, match="live requires a passing replay"):
+        B.live("test-port", 1, None, tmp_path)
+    assert commands == [b"R"]

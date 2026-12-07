@@ -446,37 +446,34 @@ def fig_architecture78():
 
 def fig_architecture910():
     architecture("910", "architecture.png", [
-        ("table", 1.55, 2.75, 2.65, "neutral", "data", "Feature table", "Valid windows only"),
-        ("split", 5.15, 2.75, 2.85, "purple", "box", "Split by session", "Hold out s05"),
-        ("cv", 9.2, 4.05, 2.9, "blue", "box", "Cross-validation", "Fit preprocessing per fold\nCompare three models"),
-        ("train", 12.85, 4.05, 2.8, "blue", "box", "Refit on s01–s04", "Fit preprocessing\nTrain with selected settings"),
-        ("test", 16.25, 2.75, 2.6, "orange", "box", "Final test on s05", "Accuracy, macro-F1\nand confusion matrix"),
-        ("export", 18.95, 2.75, 1.8, "blue", "data", "Export", "FP32, preprocessing\nand calibration"),
+        ("features", 2.0, 3.25, 3.25, "neutral", "data", "Feature table", "Valid windows by session"),
+        ("split", 6.0, 3.25, 3.0, "blue", "box", "Split by session", "Reserve s05"),
+        ("folds", 10.1, 3.25, 3.35, "blue", "box", "Compare training folds", "Fit preprocessing per fold\nCompare classical and dense models"),
+        ("freeze", 14.15, 3.25, 3.25, "blue", "box", "Freeze the candidate", "Validation macro-F1, agreement\nand serialized size"),
+        ("out", 18.1, 3.25, 3.0, "neutral", "data", "Lab 11 inputs", "Model pair and preprocessing\nTraining-only calibration"),
+        ("reserved", 6.0, 1.15, 3.0, "neutral", "data", "Reserved session", "Opened after selection"),
     ], [
-        ("table", "r", "split", "l", "neutral", [], None),
-        ("split", "r", "cv", "l", "blue", [(7.13, 2.75), (7.13, 4.05)], (8.05, 4.90, "training sessions")),
-        ("cv", "r", "train", "l", "blue", [], None),
-        ("train", "r", "test", "t", "blue", [(16.25, 4.05)], None),
-        ("split", "b", "test", "b", "orange", [(5.15, 1.12), (16.25, 1.12)], (10.7, 0.81, "held-out session s05")),
-        ("test", "r", "export", "l", "blue", [], None),
+        ("features", "r", "split", "l", "blue", [], None),
+        ("split", "r", "folds", "l", "blue", [], None),
+        ("folds", "r", "freeze", "l", "blue", [], None),
+        ("freeze", "r", "out", "l", "blue", [], None),
+        ("split", "b", "reserved", "t", "neutral", [], None),
     ])
 
 
 def fig_architecture11():
     architecture("11", "architecture.png", [
-        ("model", 1.75, 3.65, 3.1, "neutral", "data", "Lab 9–10 artifacts", "Keras model, preprocessing\nand training calibration data"),
-        ("convert", 5.9, 3.65, 2.95, "purple", "box", "Convert to full INT8", "Per-tensor scales\nCalibrate on training windows"),
-        ("compare", 10.1, 4.40, 3.1, "orange", "box", "FP32 vs INT8", "Same held-out windows"),
-        ("raw", 5.9, 1.25, 2.95, "neutral", "data", "Held-out recordings", "Six raw test windows"),
-        ("gold", 10.1, 2.10, 3.1, "orange", "box", "Build golden vectors", "Check against features.csv\nAdd two synthetic windows"),
-        ("headers", 14.15, 2.10, 3.15, "blue", "data", "Firmware headers", "model_data.h, model_params.h\ngolden.h"),
-        ("parity", 18.1, 2.10, 3.25, "blue", "box", "Check host C++ parity", "Compare C++ features\nwith Python"),
+        ("frozen", 2.0, 3.45, 3.4, "neutral", "data", "Frozen model pair", "FP32 and INT8 bytes\nPreprocessing and digests"),
+        ("inspect", 6.0, 3.45, 3.1, "blue", "box", "Check target format", "INT8 tensors and Nano operators"),
+        ("test", 10.0, 3.45, 3.35, "blue", "box", "Evaluate both models", "Reserved session only"),
+        ("raw", 10.0, 1.25, 3.35, "neutral", "data", "Raw reserved windows", "Six real windows and two synthetic checks"),
+        ("headers", 14.15, 3.45, 3.4, "blue", "box", "Generate headers", "Model, preprocessing and golden vectors"),
+        ("parity", 18.2, 3.45, 3.0, "blue", "box", "Verify C++ parity", "Replay the same features"),
     ], [
-        ("model", "r", "convert", "l", "neutral", [], None),
-        ("convert", "r", "compare", "l", "orange", [(7.9, 3.65), (7.9, 4.40)], None),
-        ("convert", "r", "gold", "l", "orange", [(7.9, 3.65), (7.9, 2.10)], None),
-        ("raw", "r", "gold", "l", "neutral", [(7.9, 1.25), (7.9, 2.10)], None),
-        ("gold", "r", "headers", "l", "blue", [], None),
+        ("frozen", "r", "inspect", "l", "blue", [], None),
+        ("inspect", "r", "test", "l", "blue", [], None),
+        ("test", "r", "headers", "l", "blue", [], None),
+        ("raw", "r", "headers", "b", "blue", [(14.15, 1.25)], None),
         ("headers", "r", "parity", "l", "blue", [], None),
     ])
 
@@ -703,6 +700,68 @@ def fig_lab910_l2():
     results.mkdir(parents=True, exist_ok=True)
     sweep.to_csv(results / "l2_sweep.csv", index=False, float_format="%.4f")
     mp.plot_l2_sweep(sweep, T.L2, OUT["910"]).replace(OUT["910"] / "l2-sweep.png")
+
+
+def fig_redesign_study():
+    study = ROOT / "artifacts/architecture-study"
+    rows = pd.read_csv(study / "architecture_benchmark.csv").set_index("architecture")
+    histories = json.loads((study / "validation_curves.json").read_text(encoding="utf-8"))
+    fig, ax = plt.subplots(figsize=(7.8, 3.6), dpi=220)
+    for name, color in zip(("4-8-3", "4-64-3", "4-32-16-3"), ("#194d77", "#7c8b9b", "#a6353b")):
+        ax.plot(histories[name]["s03"]["val_loss"], label=name, color=color, lw=1.5)
+    ax.set(xlabel="Epoch", ylabel="Validation cross-entropy", title="Session s03 held out")
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    save(fig, "910", "redesign-validation-curves.png")
+
+    fig, ax = plt.subplots(figsize=(7.8, 3.7), dpi=220)
+    rows[["fp32_bytes", "int8_bytes"]].rename(columns={"fp32_bytes": "FP32", "int8_bytes": "INT8"}).plot.bar(
+        ax=ax, color=["#b9c5d2", "#2d72a8"], rot=20)
+    ax.set(xlabel="Network", ylabel="Serialized model bytes")
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    save(fig, "11", "redesign-model-sizes.png")
+
+    fig, ax = plt.subplots(figsize=(7.8, 2.45), dpi=220)
+    rows.loc[["4-8-3", "4-64-3", "4-32-16-3"], ["fp32_bytes", "int8_bytes"]].rename(
+        columns={"fp32_bytes": "FP32", "int8_bytes": "INT8"}).plot.bar(
+        ax=ax, color=["#b9c5d2", "#2d72a8"], rot=0)
+    ax.set(xlabel="Network", ylabel="Model bytes")
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    save(fig, "11", "redesign-model-sizes-print.png")
+
+    fig, axes = plt.subplots(1, 3, figsize=(7.8, 2.3), dpi=220, sharex=True)
+    for ax, condition in zip(axes, ("stationary", "periodic", "impact")):
+        trace = load("s01", condition)
+        visible = trace[trace.t_us <= 6_000_000]
+        ax.plot(visible.t_us * 1e-6, visible.ax_g, lw=1.0, color="#286c9e")
+        ax.set(title=condition.capitalize(), xlabel="Time (s)")
+        ax.ticklabel_format(axis="y", style="plain", useOffset=False)
+    axes[0].set_ylabel("x-axis acceleration (g)")
+    fig.tight_layout()
+    save(fig, "78", "redesign-reference-traces.png")
+
+    architecture("910", "redesign-network-layouts.png", [
+        ("input", 2.35, 2.80, 3.8, "neutral", "box", "Inputs", "Four engineered features"),
+        ("small", 9.0, 4.30, 4.6, "blue", "box", "4–8–3", "8 hidden units · 67 parameters"),
+        ("wide", 9.0, 2.80, 4.6, "blue", "box", "4–64–3", "64 hidden units · 515 parameters"),
+        ("deep", 9.0, 1.30, 4.6, "blue", "box", "4–32–16–3", "32 and 16 hidden units · 739 parameters"),
+        ("scores", 17.4, 2.80, 4.1, "neutral", "box", "Outputs", "Still, sliding and tapping"),
+    ], [
+        ("input", "r", "small", "l", "blue", [(5.4, 2.80), (5.4, 4.30)], None),
+        ("input", "r", "wide", "l", "blue", [], None),
+        ("input", "r", "deep", "l", "blue", [(5.4, 2.80), (5.4, 1.30)], None),
+        ("small", "r", "scores", "l", "blue", [(13.4, 4.30), (13.4, 2.80)], None),
+        ("wide", "r", "scores", "l", "blue", [], None),
+        ("deep", "r", "scores", "l", "blue", [(13.4, 1.30), (13.4, 2.80)], None),
+    ])
+
+    from aiot_motion import model_plots as mp
+    selected = json.loads((study / "selection.json").read_text(encoding="utf-8"))
+    metrics = json.loads((ROOT / selected["artifacts"] / "metrics.json").read_text(encoding="utf-8"))
+    mp.plot_confusion(metrics["test"]["int8"]["confusion"], "INT8 predictions on the reserved session s05",
+                      OUT["11"]).replace(OUT["11"] / "redesign-int8-confusion.png")
 
 
 def main():

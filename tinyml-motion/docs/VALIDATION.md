@@ -9,6 +9,22 @@ A result is reported only if it was actually obtained. Every row carries one of 
 | **compiled** | the firmware compiles, but has not run on a board |
 | **not tested** | nothing was run |
 
+## Redesign run on macOS, 7 December 2026
+
+Apple Silicon, macOS 15.6, Python 3.12.7 and the pinned Arduino core and libraries. New evidence is stored alongside each lab in `redesign-run/`. The December 3 runs remain in `reference-run/`.
+
+| Check | Result | Evidence |
+| :--- | :--- | :--- |
+| Original-board USB capture | 1,392 samples over 12.06 s, 115.32 Hz, no sequence breaks or gaps, nine valid windows. Bench probe only. | [Capture evidence](../../ch07-08-acceleration-features/redesign-run/) |
+| Clean workstation run | The locked Python environment, feature table, seven-architecture study and three notebooks ran from a fresh workspace. All 73 tests passed, including compatibility checks for the earlier command-line workflow. | `uv sync --frozen` and `uv run pytest -q` |
+| Published feature table and grouped benchmark | 255 valid windows. Seven neural networks and two classical baselines. 4–8–3 frozen at 2,136 INT8 bytes. | [Benchmark CSV and fold histories](../../ch09-10-motion-classifier/redesign-run/) |
+| Reserved evaluation | Both formats predicted 50/51 correctly, 100% format agreement. The only error was a still window classified as a tap. | [Frozen model evaluation](../../ch11-int8-quantization/redesign-run/) |
+| Original Nano replay and live probe | Reference and candidate replayed 8/8 with zero code differences. Live probes were unlabelled. The older reference run supplies the labelled gesture traces. | [Lab 12 evidence](../../ch12-nano-deployment/redesign-run/) · [Lab 13 evidence](../../ch13-edge-model-update/redesign-run/) |
+| Rev2 compilation | Capture and inference compiled. The inference compile used the controlled-fault headers. | [Compile logs](../../ch12-nano-deployment/redesign-run/) |
+| Expanded dataset and supervised USB cycle | 510 valid windows from 30 archived hardware recordings. Both models scored 1.000 macro-F1 on the independent test session `guided-s05`. Modified package refused before upload. Faulty build replayed 4/8 and blocked live mode. Rollback restored `motion-r2`, replay 8/8. | [Comparison, board logs and device state](../../ch13-edge-model-update/redesign-run/) |
+
+No newly recorded three-gesture sessions were added to either dataset. The bench probe does not enter training. Physical Rev2, Windows and Linux execution of the redesigned workflow remain for a later pass.
+
 ## Reference configuration
 
 The current reference run used macOS 15.6 on Apple Silicon and an original Nano 33 BLE Sense on 3 December 2026. Firmware 0.2.0 captured the guided sessions and ran the embedded classifier. The INT8 model used in Labs 11–13 is 2,136 bytes, SHA-256 `458f18b5…c8c2b0`.
@@ -22,7 +38,7 @@ The published dataset comes from an earlier capture with firmware 0.1.0. Use the
 | Nano 33 BLE Sense Rev2 | Firmware compiled for capture and inference |
 | Linux and Windows | Earlier toolchain checks only. The December reference sequence used macOS |
 
-## Details, macOS 15.6 + original board
+## Earlier reference run on macOS 15.6 and the original board
 
 | Item | Status | Evidence |
 | :---- | :---- | :---- |

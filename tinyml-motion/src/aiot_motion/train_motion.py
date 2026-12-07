@@ -71,17 +71,17 @@ class Scaler:
 HIDDEN = 8
 
 
-def make_dense():
+def make_dense(hidden=None):
     import tensorflow as tf
 
-    # Fixed names: they are stored in the .tflite file, so automatic names (dense_1,
-    # sequential_2... when several models are built in one Jupyter kernel) would change its size.
+    widths = (HIDDEN,) if hidden is None else tuple(hidden)
     reg = tf.keras.regularizers.l2(L2) if L2 else None
-    return tf.keras.Sequential([
-        tf.keras.Input(shape=(4,), name="features"),
-        tf.keras.layers.Dense(HIDDEN, activation="relu", kernel_regularizer=reg, name="dense"),
-        tf.keras.layers.Dense(3, activation="softmax", kernel_regularizer=reg, name="scores"),
-    ], name="sequential")
+    layers = [tf.keras.Input(shape=(4,), name="features")]
+    for i, width in enumerate(widths):
+        name = "dense" if i == 0 else f"dense_{i}"
+        layers.append(tf.keras.layers.Dense(width, activation="relu", kernel_regularizer=reg, name=name))
+    layers.append(tf.keras.layers.Dense(3, activation="softmax", kernel_regularizer=reg, name="scores"))
+    return tf.keras.Sequential(layers, name="sequential")
 
 
 def cross_entropy(model, X, y) -> float:
@@ -90,7 +90,7 @@ def cross_entropy(model, X, y) -> float:
     return float(-np.log(np.clip(p, 1e-7, 1.0)).mean())
 
 
-def train_dense(Xtr, ytr, validation=None):
+def train_dense(Xtr, ytr, validation=None, *, hidden=None, epochs=None):
     """Trains the 4-HIDDEN-3 network on standardized inputs. Returns (model, history).
 
     `history` holds, for every epoch, the cross-entropy on the training windows ("loss")
@@ -101,7 +101,7 @@ def train_dense(Xtr, ytr, validation=None):
     import tensorflow as tf
     tf.get_logger().setLevel("ERROR")   # harmless "retracing" warnings
     tf.keras.utils.set_random_seed(SEED)
-    m = make_dense()
+    m = make_dense(hidden)
     m.compile(optimizer=tf.keras.optimizers.Adam(0.01), loss="sparse_categorical_crossentropy")
     hist = {"loss": []} | ({"val_loss": []} if validation is not None else {})
 
@@ -111,7 +111,7 @@ def train_dense(Xtr, ytr, validation=None):
             if validation is not None:
                 hist["val_loss"].append(cross_entropy(m, *validation))
 
-    m.fit(Xtr, ytr, epochs=EPOCHS, batch_size=16, verbose=0, callbacks=[Record()])
+    m.fit(Xtr, ytr, epochs=EPOCHS if epochs is None else epochs, batch_size=16, verbose=0, callbacks=[Record()])
     return m, hist
 
 
@@ -233,6 +233,17 @@ def l2_sweep(train: pd.DataFrame, values=(0, 0.001, 0.01, 0.03, 0.1, 0.3, 1.0)) 
     return pd.DataFrame(rows)
 
 
+def preprocessing_config(scaler: Scaler, train_sessions) -> dict:
+    return {
+        "contract": "docs/DATA_CONTRACT.md v0.3",
+        "window": {"n": F.N, "hop": F.HOP, "axis": "ax_g", "band_hz": list(F.BAND_HZ)},
+        "inputs": ["log10(rms_g + 1e-6)", "crest_factor", "dominant_hz", "log10(band_power_g2 + 1e-12)"],
+        "log_eps": LOG_EPS,
+        "standardize": {"mean": scaler.mean.tolist(), "std": scaler.std.tolist()},
+        "fitted_on_sessions": train_sessions,
+    }
+
+
 def export(out: Path, dense, scaler: Scaler, Xtr, train_sessions, test_session, features_file,
            cv: dict, results: dict, test: pd.DataFrame, dense_test_proba, history: dict,
            fit: dict | None = None) -> list[Path]:
@@ -251,14 +262,7 @@ def export(out: Path, dense, scaler: Scaler, Xtr, train_sessions, test_session, 
         (out / name).write_text(json.dumps(obj, indent=indent) + "\n", encoding="utf-8", newline="\n")
 
     dump("labels.json", LABELS, indent=None)
-    dump("preprocessing.json", {
-        "contract": "docs/DATA_CONTRACT.md v0.3",
-        "window": {"n": F.N, "hop": F.HOP, "axis": "ax_g", "band_hz": list(F.BAND_HZ)},
-        "inputs": ["log10(rms_g + 1e-6)", "crest_factor", "dominant_hz", "log10(band_power_g2 + 1e-12)"],
-        "log_eps": LOG_EPS,
-        "standardize": {"mean": scaler.mean.tolist(), "std": scaler.std.tolist()},
-        "fitted_on_sessions": train_sessions,
-    })
+    dump("preprocessing.json", preprocessing_config(scaler, train_sessions))
     dump("training_config.json", {
         "seed": SEED, "epochs": EPOCHS, "optimizer": "adam lr=0.01", "batch_size": 16,
         "architecture": f"4 -> Dense {HIDDEN} ReLU -> Dense 3 softmax", "params": int(dense.count_params()),

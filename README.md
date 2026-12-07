@@ -6,7 +6,7 @@
 
 Hands-on labs for building IoT systems and deploying TinyML models. Chapters 7–8 and 9–10 each share a lab.
 
-This is the companion lab repository for *AIoT Engineering* by Walid Abdaoui, published by Elektor. Each lab is full runnable code: Docker stacks, real firmware for real boards, and a step-by-step procedure with expected output at every stage. Read this page before starting any lab.
+This is the companion lab repository for *AIoT Engineering* by Walid Abdaoui, published by Elektor. Each lab includes runnable code: Docker stacks, firmware for real boards, and a step-by-step procedure with expected outputs. Read this page before starting any lab.
 
 ## Contents
 
@@ -14,6 +14,7 @@ This is the companion lab repository for *AIoT Engineering* by Walid Abdaoui, pu
 - [Startup tutorials](#startup-tutorials)
 - [Technology deep-dives](#technology-deep-dives)
 - [Labs 1 to 13](#labs-1-to-13)
+- [Motion pipeline hand-offs](#motion-pipeline-hand-offs)
 - [Conventions](#conventions)
 - [Something is wrong](#something-is-wrong)
 - [License](#license)
@@ -67,6 +68,20 @@ Follow the lab READMEs in order for the motion pipeline. The audio dataset exerc
 | 13 | Edge MLOps | Package versions, validate digests, verify an update over USB and restore a previous release. | [Lab 13](./ch13-edge-model-update/README.md) |
 
 **Additional Lab 7 exercise.** Explore and prepare an audio dataset. [Audio dataset EDA](./ch07-eda-dataset-preparation/README.md)
+
+### Motion pipeline hand-offs
+
+The five motion labs use one workspace. Keep the recordings and model artifacts from one dataset run together; Lab 11 checks that its inputs match the Lab 9–10 selection.
+
+| Lab | Main result | Used by |
+| :--- | :--- | :--- |
+| 7–8 | `results/lab07-08/features.csv`, quality report and source recordings | 9–10 and 11 |
+| 9–10 | `artifacts/architecture-study/selection.json` and the selected FP32 model | 11 |
+| 11 | INT8 model, release manifest, firmware headers and eight golden vectors | 12 and 13 |
+| 12 | Compiled firmware, replay result and live board logs | 13 |
+| 13 | Versioned release packages, flash logs and confirmed board state | Recovery and future updates |
+
+**Validation status:** the redesigned end-to-end sequence was run on macOS 15.6 (Apple Silicon) with an original Nano 33 BLE Sense. Capture, replay, live inference and USB update/rollback were observed on that board. Nano Rev2 firmware compiled, but the redesigned sequence has not yet been rerun on Rev2, Windows or Linux. See the [validation log](./tinyml-motion/docs/VALIDATION.md) for evidence and dates.
 
 ### Start the motion pipeline
 

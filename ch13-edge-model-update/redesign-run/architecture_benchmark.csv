@@ -1,0 +1,2 @@
+architecture,params,fp32_bytes,int8_bytes,int8_saving_percent,fp32_macro_f1,int8_macro_f1,agreement,max_score_delta
+4-64-3,515,3804,2752,27.655099894847524,0.9713379213379214,0.9713379213379214,1.0,0.010493099689483643

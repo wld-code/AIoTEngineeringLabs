@@ -1,0 +1,17 @@
+# host_utc=2026-12-07T19:01:28+00:00 gesture=None seconds=12
+# firmware=infer_nano 0.2.0 board_revision=original imu=LSM9DS1
+# model_version=motion-r2
+# model_sha256=48de402f4b01a0fb2d1f8e811b6b4ede2fa63d2d0dcaf9cfe2f415971872fedd
+# model_bytes=2752 arena_size=4096 arena_used=836
+# commands: R = replay the golden vectors, L = live on/off
+LIVE begin (first classification after 256 samples, sample rate dependent)
+LIVE stationary stationary=0.95 periodic=0.01 impact=0.05 | rms=0.0006 crest=2.94 dom=7.68Hz fs=115.6 feat_us=661 invoke_us=196
+LIVE stationary stationary=0.91 periodic=0.03 impact=0.07 | rms=0.0007 crest=3.91 dom=2.70Hz fs=115.4 feat_us=642 invoke_us=214
+LIVE impact stationary=0.01 periodic=0.02 impact=0.98 | rms=0.0065 crest=7.86 dom=9.92Hz fs=115.4 feat_us=643 invoke_us=196
+LIVE impact stationary=0.04 periodic=0.04 impact=0.91 | rms=0.0081 crest=6.29 dom=6.76Hz fs=115.4 feat_us=634 invoke_us=196
+LIVE impact stationary=0.09 periodic=0.03 impact=0.88 | rms=0.0050 crest=5.89 dom=8.11Hz fs=115.4 feat_us=644 invoke_us=196
+LIVE impact stationary=0.13 periodic=0.03 impact=0.84 | rms=0.0027 crest=6.47 dom=6.76Hz fs=115.4 feat_us=632 invoke_us=224
+LIVE impact stationary=0.08 periodic=0.02 impact=0.89 | rms=0.0025 crest=6.90 dom=8.11Hz fs=115.4 feat_us=643 invoke_us=214
+LIVE stationary stationary=0.72 periodic=0.02 impact=0.26 | rms=0.0010 crest=4.17 dom=8.11Hz fs=115.4 feat_us=632 invoke_us=197
+LIVE stationary stationary=0.92 periodic=0.01 impact=0.07 | rms=0.0006 crest=3.20 dom=8.11Hz fs=115.3 feat_us=659 invoke_us=196
+LIVE end

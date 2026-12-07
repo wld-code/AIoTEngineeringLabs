@@ -1,0 +1,16 @@
+{
+  "n_windows": 51,
+  "test_session": "s05",
+  "size_bytes": {
+    "fp32": 2012,
+    "int8": 2136
+  },
+  "accuracy": {
+    "fp32": 0.9803921568627451,
+    "int8": 0.9803921568627451
+  },
+  "agreement_fp32_int8": 1.0,
+  "max_abs_score_diff": 0.00900357961654663,
+  "disagreements": [],
+  "input_saturation": 2
+}

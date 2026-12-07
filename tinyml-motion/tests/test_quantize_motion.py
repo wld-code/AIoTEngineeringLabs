@@ -70,3 +70,15 @@ def test_lab11_figures(tmp_path):
     p = np.array([[0.9, 0.05, 0.05], [0.1, 0.8, 0.1]])
     outs = [model_plots.plot_size_sweep(sweep, tmp_path), model_plots.plot_fp32_int8(p, p + 0.002, np.array([0, 1]), tmp_path)]
     assert all(o.stat().st_size > 10_000 for o in outs)
+
+
+@need
+def test_cli_rejects_mismatched_recordings_before_evaluation(art, monkeypatch):
+    other_data = ROOT.parent / "ch07-08-acceleration-features/reference-run/guided-2026-12-03"
+
+    def unexpected_evaluation(*args, **kwargs):
+        pytest.fail("the CLI evaluated test windows before checking the raw recordings")
+
+    monkeypatch.setattr(Q, "compare", unexpected_evaluation)
+    with pytest.raises(SystemExit, match="not those of the features"):
+        Q.main(["--artifacts", str(art), "--data", str(other_data), "--no-headers"])

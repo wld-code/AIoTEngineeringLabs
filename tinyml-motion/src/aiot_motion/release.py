@@ -231,7 +231,11 @@ def flash(release: Path, port: str | None, yes: bool) -> int:
     if not yes and input("Continue? [y/N] ").strip().lower() not in ("y", "yes"):
         print("Cancelled: nothing was uploaded.")
         return 1
-    _write_state({"desired": man["model_version"], "confirmed": None, "port": port})
+    previous = load_state()
+    last_confirmed = previous.get("last_confirmed") or previous.get("confirmed")
+    state = {"desired": man["model_version"], "confirmed": None, "port": port,
+             "last_confirmed": last_confirmed}
+    _write_state(state)
     r = arduino_cli("upload", "-p", port, "--fqbn", man["board"],
                     "--input-file", str(release / "firmware" / man["firmware_bin"]))
     if r.returncode != 0:
@@ -247,25 +251,31 @@ def flash(release: Path, port: str | None, yes: bool) -> int:
         "version": dev.get("model_version") == man["model_version"],
         "sha256": dev.get("model_sha256") == man["model_int8_sha256"],
         "replay": dev.get("replay") == "OK",
+        "revision": dev.get("board_revision") == man["board_revision"],
     }
     ok = all(checks.values())
     log = release.parent / f"flash-{man['model_version']}-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.log"
     log.write_text("\n".join(dev["log"]) + f"\n# checks {checks}\n", encoding="utf-8", newline="\n")
     if ok:
-        _write_state({"desired": man["model_version"], "confirmed": man["model_version"], "port": port})
+        _write_state({**state, "confirmed": man["model_version"], "last_confirmed": man["model_version"]})
         print(f"CONFIRMED: the board runs {man['model_version']} and replays its golden vectors. Log: {log.name}")
         return 0
-    _write_state({"desired": man["model_version"], "confirmed": None, "port": port,
-                  "failed_checks": [k for k, v in checks.items() if not v]})
+    _write_state({**state, "failed_checks": [k for k, v in checks.items() if not v]})
     print(f"ACCEPTANCE REFUSED {[k for k, v in checks.items() if not v]}. Log: {log.name}")
-    print("Go back to the last confirmed release: python -m aiot_motion.release flash releases/<previous version>")
+    print("Restore the last confirmed release with: python -m aiot_motion.release rollback")
     return 3
+
+
+def load_state() -> dict:
+    return json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
 
 
 def _write_state(state: dict) -> None:
     STATE.parent.mkdir(parents=True, exist_ok=True)
     state["updated_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    STATE.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8", newline="\n")
+    temporary = STATE.with_suffix(".tmp")
+    temporary.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8", newline="\n")
+    temporary.replace(STATE)
 
 
 def main(argv=None) -> int:
@@ -283,6 +293,10 @@ def main(argv=None) -> int:
     f.add_argument("release", type=Path)
     f.add_argument("--port")
     f.add_argument("--yes", action="store_true")
+    rollback = sub.add_parser("rollback", help="upload the last confirmed release again")
+    rollback.add_argument("--registry", type=Path, default=ROOT / "releases")
+    rollback.add_argument("--port")
+    rollback.add_argument("--yes", action="store_true")
     s = sub.add_parser("status")
     s.add_argument("--port")
     args = ap.parse_args(argv)
@@ -304,10 +318,16 @@ def main(argv=None) -> int:
             return 0
         if args.cmd == "flash":
             return flash(args.release, args.port, args.yes)
+        state = load_state()
+        if args.cmd == "rollback":
+            version = state.get("last_confirmed") or state.get("confirmed")
+            if not version or Path(version).name != version:
+                raise ReleaseError("no previously confirmed release in this workspace")
+            return flash(args.registry / version, args.port, args.yes)
         dev = read_device(pick_port(args.port))
-        state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
         print(f"desired state    : {state.get('desired')}")
         print(f"confirmed state  : {state.get('confirmed')}")
+        print(f"rollback target  : {state.get('last_confirmed')}")
         print(f"board announces  : {dev.get('model_version')} / {str(dev.get('model_sha256'))[:16]}... / replay {dev.get('replay')}")
         return 0
     except ReleaseError as e:

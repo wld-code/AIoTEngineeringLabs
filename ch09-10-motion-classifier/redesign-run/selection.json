@@ -1,0 +1,10 @@
+{
+  "architecture": "4-8-3",
+  "artifacts": "artifacts/architecture-study/candidates/4-8-3",
+  "features_sha256": "6fe04b752331e9fa7cf1f0d0cee336ae82451fe157779ee9ee2d0af3d5ede778",
+  "fp32_sha256": "caa580516ab7a3eca3ba8e323280741fdfd3e8ac08574f58aaff91fc562f2d80",
+  "int8_sha256": "458f18b5d557253d9706be1cba0fa1bd954f7a0f6e3dd798a70e57a298c8c2b0",
+  "reserved_session": "s05",
+  "max_macro_f1_loss": 0.02,
+  "min_agreement": 0.98
+}

@@ -1,0 +1,10 @@
+{
+  "architecture": "4-64-3",
+  "artifacts": "artifacts/lifecycle-study/candidates/4-64-3",
+  "features_sha256": "1b75f7dd181f4e41c21a0267943f399ab22017519770de339bab2ebf34c59fb7",
+  "fp32_sha256": "db99582919e9840f84c1a67aa56e1fdd1e5676445b18aa052c5ecc945af1b023",
+  "int8_sha256": "48de402f4b01a0fb2d1f8e811b6b4ede2fa63d2d0dcaf9cfe2f415971872fedd",
+  "reserved_session": "guided-s05",
+  "max_macro_f1_loss": 0.02,
+  "min_agreement": 0.98
+}

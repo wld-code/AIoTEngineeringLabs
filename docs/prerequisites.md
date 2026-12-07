@@ -2,7 +2,7 @@
 
 # Prerequisites
 
-What to install before starting a lab, and what hardware each one needs. Come back to this page whenever a lab's README points you here.
+What to install before starting a lab, and what hardware each one needs. Come back to this page whenever a lab's README points you here. The OS list describes the intended setup; current validation status is recorded separately in the [motion workspace validation log](../tinyml-motion/docs/VALIDATION.md).
 
 ## Software, at a glance
 
@@ -30,9 +30,9 @@ No lab in Part I requires more than a laptop plus Docker, and for Lab 2 only, on
 | 4 | Docker, Compose v2, OpenSSL, `mosquitto-clients` | Windows (via WSL2), macOS, Linux |
 | 5 | Docker, Compose v2 | Windows (via WSL2), macOS, Linux |
 | 6 | Docker, Compose v2, Node.js 22.9+, Arduino Nano 33 BLE Sense (required, streamed over USB serial) | Windows (via WSL2), macOS, Linux |
-| 7–8 | git, uv, 3 GB of disk, optional Nano 33 BLE Sense with a USB data cable | Windows (Git Bash), macOS, Linux |
-| 9–10, 11 | Same motion workspace. A C++ compiler for the Lab 11 parity test | Windows (Git Bash), macOS, Linux |
-| 12, 13 | Same motion workspace and a Nano 33 BLE Sense (original or Rev2) with a USB data cable | Windows (Git Bash), macOS, Linux |
+| 7–8 | git, uv, 3 GB of disk, optional Nano 33 BLE Sense with a USB data cable | macOS redesigned workflow validated; Windows (Git Bash) and Linux revalidation pending |
+| 9–10, 11 | Same motion workspace. A C++ compiler for the Lab 11 parity test | macOS redesigned workflow validated; Windows (Git Bash) and Linux revalidation pending |
+| 12, 13 | Same motion workspace and a Nano 33 BLE Sense (original or Rev2) with a USB data cable | macOS and original Nano redesigned workflow validated; Rev2, Windows (Git Bash) and Linux revalidation pending |
 | Additional Lab 7 audio exercise | See the [audio EDA lab](../ch07-eda-dataset-preparation/README.md) for capture and notebook requirements | See the lab README |
 
 All software used across the labs is open source. Every Dockerfile, `requirements.txt`, and `platformio.ini` ships in this repository.

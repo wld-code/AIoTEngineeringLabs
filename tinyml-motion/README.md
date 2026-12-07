@@ -7,10 +7,10 @@ Start with either your own captures in `data/` or the published recordings in `d
 | Lab | Chapter | Main command | Output for the next lab | Hardware |
 | :---- | :---- | :---- | :---- | :---- |
 | [7–8](../ch07-08-acceleration-features/README.md) | 7, 8 | `python -m aiot_motion.capture`, `python -m aiot_motion.build_features`, notebook `01_acceleration_features` | `results/lab07-08/features.csv` and its source recordings | Optional (published recordings) |
-| [9–10](../ch09-10-motion-classifier/README.md) | 9, 10 | `python -m aiot_motion.train_motion`, notebook `02_motion_classifier` | FP32 model, preprocessing, labels and training calibration in `artifacts/motion/` | None |
-| [11](../ch11-int8-quantization/README.md) | 11 | `python -m aiot_motion.quantize_motion`, notebook `03_int8_quantization` | INT8 model and manifest in `artifacts/motion/`, headers in `firmware/infer_nano/` | None |
+| [9–10](../ch09-10-motion-classifier/README.md) | 9, 10 | Notebook `02_motion_classifier` or `python -m aiot_motion.benchmark` | `artifacts/architecture-study/selection.json` and frozen candidate package | None |
+| [11](../ch11-int8-quantization/README.md) | 11 | Notebook `03_int8_quantization` or `python -m aiot_motion.quantize_motion --selection …` | Comparison, manifest and golden vectors in the selected directory; headers in `firmware/infer_nano/` | None |
 | [12](../ch12-nano-deployment/README.md) | 12 | `./scripts/compile.sh firmware/infer_nano`, `python -m aiot_motion.board` | Compiled firmware and board logs in `results/lab12/` | Nano 33 BLE Sense |
-| [13](../ch13-edge-model-update/README.md) | 13 | `python -m aiot_motion.release` | Versioned bundles and board state in `releases/` | Nano 33 BLE Sense |
+| [13](../ch13-edge-model-update/README.md) | 13 | `python -m aiot_motion.dataset_revision`, `python -m aiot_motion.release` | Versioned bundles and board state in `releases/` | Nano 33 BLE Sense |
 
 ## Install once
 
@@ -24,7 +24,7 @@ uv run pytest -q            # checks the installation
 
 The workspace keeps its virtual environment in `.venv/` and the Arduino toolchain in `.arduino/`. uv can cache downloads outside the workspace. The lock files pin the dependencies. Once set up, you can run the labs offline. [Python lock file](uv.lock) · [Arduino version lock](config/versions.lock)
 
-To run all three notebooks on the reference data, use a fresh workspace and run `uv run pytest -q --nbmake notebooks`. The notebooks write the feature table, model artifacts and firmware headers to the same paths as the shell commands.
+To run all three notebooks on the reference data, use a fresh workspace and run `uv run pytest -q --nbmake --nbmake-timeout=900 notebooks`. The notebooks and CLI share the feature, model and firmware paths. A fresh architecture study takes several minutes. Use a fresh clone or a dedicated working copy for the reference run so it does not overwrite your experiments.
 
 ## What is where
 
@@ -39,7 +39,7 @@ To run all three notebooks on the reference data, use a fresh workspace and run 
 | `docs/VALIDATION.md` | What was run, where, and with which board |
 | `scripts/` | `setup.sh`, `compile.sh`, `upload.sh`, `arduino.sh` |
 | `tests/` | Automated tests, no board needed |
-| `tools/make_figures.py` | Regenerates the lab figures from the data |
+| `tools/make_figures.py` | Regenerates lab figures. Use `--only fig_redesign_study` after Labs 9–11 for the benchmark plots |
 
 Generated files stay out of Git: `data/` (your recordings), `results/`, `artifacts/`, `build/`, `releases/`.
 

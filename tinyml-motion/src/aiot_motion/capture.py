@@ -223,12 +223,7 @@ def record_one(ser, usb_serial, args, condition: str, trial: int, step: str = ""
     for n in notes:
         print("  note:", n)
 
-    if args.yes:
-        accepted = qc.valid
-    else:
-        accepted = ask(f"Accept this trial? [{'Y/n' if qc.valid else 'y/N'}] ", qc.valid)
-    if accepted and not qc.valid:
-        notes.append("accepted despite an invalid quality check (operator decision)")
+    accepted = qc.valid and (args.yes or ask("Accept this trial? [Y/n] ", True))
     if not accepted:
         notes.append("rejected by the operator" if qc.valid else "rejected (invalid quality check)")
 

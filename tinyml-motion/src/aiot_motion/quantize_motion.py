@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 
 from . import dataset, features as F, recording, tflite_tools as tt
-from .train_motion import LABELS, Scaler, transform
+from .train_motion import LABELS, Scaler, metrics, transform
 
 ROOT = Path(__file__).resolve().parents[2]
 FIRMWARE = ROOT / "firmware/infer_nano"
@@ -54,13 +54,19 @@ def golden_windows(data_root: Path, test_session: str, per_class: int = 2) -> li
                          f"in {data_root}: pass the dataset used in Labs 7-8 and 9-10, for example "
                          f"--data datasets/motion-nano-v1")
     out = []
-    for r in sorted(rows, key=lambda r: LABELS.index(r["condition"])):
-        df = recording.read_csv(dataset.recording_path(data_root, r["session_id"], r["recording_id"], True))
-        valid = [(s, e) for s, e, ok, _ in F.windows(df) if ok]
-        picks = [valid[0], valid[len(valid) // 2]][:per_class]
-        for s, e in picks:
+    for condition in LABELS:
+        windows = []
+        for r in rows:
+            if r["condition"] != condition:
+                continue
+            df = recording.read_csv(dataset.recording_path(data_root, r["session_id"], r["recording_id"], True))
+            windows.extend((r["recording_id"], df, s, e) for s, e, ok, _ in F.windows(df) if ok)
+        if len(windows) < per_class:
+            raise SystemExit(f"session {test_session} needs {per_class} valid {condition} windows for replay")
+        for i in range(per_class):
+            rid, df, s, e = windows[i * len(windows) // per_class]
             w = df.iloc[s:e]
-            out.append({"name": f"{r['recording_id']}@{s}", "label": r["condition"],
+            out.append({"name": f"{rid}@{s}", "label": condition,
                         "ax": w.ax_g.to_numpy(np.float64), "t_us": (w.t_us - w.t_us.iloc[0]).to_numpy(np.int64)})
     t = (np.arange(F.N) * 8600).astype(np.int64)
     out.append({"name": "synthetic_constant", "label": "stationary", "ax": np.full(F.N, 0.01), "t_us": t})
@@ -174,6 +180,28 @@ def cpp_features() -> pd.DataFrame:
         out = subprocess.run([str(exe)], check=True, capture_output=True, text=True).stdout
     rows = [line.split() for line in out.splitlines() if line]
     return pd.DataFrame([[n, *map(float, v)] for n, *v in rows], columns=["window", *F.FEATURES, "fs_hz"])
+
+
+def verify_cpp_features(artifacts: Path) -> pd.DataFrame:
+    """Compare host-compiled features with the Python values from the same package."""
+    measured = cpp_features()
+    with np.load(artifacts / "golden_vectors.npz") as golden:
+        names = golden["names"].tolist()
+        reference = golden["feat"]
+    if measured.window.tolist() != names:
+        raise ValueError("the firmware headers and selected golden vectors have different window names")
+    relative = ("rms_g", "crest_factor", "band_power_g2")
+    for row, expected in zip(measured.itertuples(), reference, strict=True):
+        if expected[0] < F.RMS_EPS_G:
+            if row.rms_g >= F.RMS_EPS_G or any((row.crest_factor, row.dominant_hz, row.band_power_g2)):
+                raise ValueError(f"{row.window}: C++ constant-window mismatch")
+            continue
+        if not np.allclose([getattr(row, key) for key in relative], expected[[0, 1, 3]],
+                           rtol=TOL["rel_feature"], atol=1e-12):
+            raise ValueError(f"{row.window}: C++ feature mismatch")
+        if abs(row.dominant_hz - expected[2]) > TOL["dominant_bins"] * (row.fs_hz / F.N) * 1.0001:
+            raise ValueError(f"{row.window}: C++ peak frequency mismatch")
+    return measured
 
 
 def write_headers(firmware: Path, flat8: bytes, prep: dict, gold: list[dict], G: dict, model_version: str) -> list[Path]:
@@ -303,7 +331,7 @@ def write_manifest(A: Path, flat8: bytes, flat32: bytes, prep: dict, cfg: dict, 
         "labels": LABELS, "feature_schema": prep["inputs"], "contract": prep["contract"],
         "train_sessions": cfg["train_sessions"], "test_session": cfg["test_session"],
         "runtime": "Arduino_TensorFlowLite @7948b85e (per-tensor INT8)",
-        "board": "arduino:mbed_nano:nano33ble@4.6.0", "board_revision": "original (LSM9DS1)",
+        "board": "arduino:mbed_nano:nano33ble@4.6.0", "supported_board_revisions": ["original", "rev2"],
         "tolerances": TOL, "int8_input": asdict(rep8.inputs[0]), "int8_output": asdict(rep8.outputs[0]),
         "acceptance_status": "not tested on the board",
     }, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -311,31 +339,60 @@ def write_manifest(A: Path, flat8: bytes, flat32: bytes, prep: dict, cfg: dict, 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--verify-cpp", action="store_true", help="compile and compare the selected vectors")
+    ap.add_argument("--selection", type=Path, help="frozen architecture-study selection.json")
     ap.add_argument("--artifacts", default=ROOT / "artifacts/motion", type=Path)
     ap.add_argument("--data", default=ROOT / "data", type=Path)
     ap.add_argument("--model-version", default="motion-v1", help="version name announced by the board")
     ap.add_argument("--firmware", default=FIRMWARE, type=Path, help="folder that receives the three headers")
     ap.add_argument("--no-headers", action="store_true", help="do not write any firmware header")
     args = ap.parse_args(argv)
-    A = args.artifacts
+    selection = json.loads(args.selection.read_text(encoding="utf-8")) if args.selection else None
+    A = Path(selection["artifacts"]) if selection else args.artifacts
     L = load(A)
 
-    flat8, rep8 = convert(L["model"], L["calib"])
-    (A / "model_int8.tflite").write_bytes(flat8)
+    if selection:
+        feature_path = ROOT / L["cfg"]["features_file"]
+        expected = {
+            "fp32_sha256": L["flat32"],
+            "int8_sha256": (A / "validation_model_int8.tflite").read_bytes(),
+            "features_sha256": feature_path.read_bytes(),
+        }
+        for field, content in expected.items():
+            if hashlib.sha256(content).hexdigest() != selection[field]:
+                ap.error(f"frozen input changed: {field}; rerun the architecture study")
+        if selection["reserved_session"] != L["cfg"]["test_session"]:
+            ap.error("reserved session differs from the frozen selection")
+        flat8 = expected["int8_sha256"]
+        rep8 = tt.inspect(flat8)
+        tt.check_tflm_compatible(rep8)
+        tt.check_int8(rep8)
+    else:
+        flat8, rep8 = convert(L["model"], L["calib"])
     print(f"FP32 {len(L['flat32'])} bytes, INT8 {len(flat8)} bytes; operators {rep8.ops}")
     qi, qo = rep8.inputs[0], rep8.outputs[0]
     print(f"int8 input scale={qi.scale:.6g} zp={qi.zero_point}; int8 output scale={qo.scale:.6g} zp={qo.zero_point}")
 
     feats, X, y = test_windows(L["cfg"], L["scaler"])
-    comp, _, _ = compare(L["flat32"], flat8, feats, X, y, L["cfg"]["test_session"])
-    (A / "comparison.json").write_text(json.dumps(comp, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"test {comp['test_session']}: accuracy FP32 {comp['accuracy']['fp32']:.3f}, INT8 {comp['accuracy']['int8']:.3f}, "
-          f"agreement {comp['agreement_fp32_int8']:.3f}, max score difference {comp['max_abs_score_diff']:.4f}, "
-          f"saturated inputs {comp['input_saturation']}")
-
     gold = golden_windows(args.data, L["cfg"]["test_session"])
     G = golden_vectors(gold, L["scaler"], flat8)
     check_same_recordings(gold, G, feats)
+
+    comp, p32, p8 = compare(L["flat32"], flat8, feats, X, y, L["cfg"]["test_session"])
+    print(f"test {comp['test_session']}: accuracy FP32 {comp['accuracy']['fp32']:.3f}, INT8 {comp['accuracy']['int8']:.3f}, "
+          f"agreement {comp['agreement_fp32_int8']:.3f}, max score difference {comp['max_abs_score_diff']:.4f}, "
+          f"saturated inputs {comp['input_saturation']}")
+    (A / "model_int8.tflite").write_bytes(flat8)
+    (A / "comparison.json").write_text(json.dumps(comp, indent=2) + "\n", encoding="utf-8", newline="\n")
+    if selection:
+        result_path = A / "metrics.json"
+        report = json.loads(result_path.read_text(encoding="utf-8"))
+        report["test"] = {"dense": metrics(y, p32), "int8": metrics(y, p8)}
+        result_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+        predictions = feats[["recording_id", "start", "condition"]].copy()
+        predictions["fp32"] = np.asarray(LABELS)[p32.argmax(axis=1)]
+        predictions["int8"] = np.asarray(LABELS)[p8.argmax(axis=1)]
+        predictions.to_csv(A / "test_predictions.csv", index=False)
     np.savez(A / "golden_vectors.npz", names=[g["name"] for g in gold], labels=[g["label"] for g in gold],
              ax=np.array([g["ax"] for g in gold]), t_us=np.array([g["t_us"] for g in gold]), **G)
     write_manifest(A, flat8, L["flat32"], L["prep"], L["cfg"], rep8, args.model_version)
@@ -350,6 +407,8 @@ def main(argv=None) -> int:
         except ValueError:
             pass
         print(f"{len(gold)} golden vectors; headers written to {where}")
+    if args.verify_cpp:
+        print(verify_cpp_features(A).to_string(index=False))
     return 0
 
 
