@@ -1,0 +1,55 @@
+# Lab 13 reference cycle, 3 December 2026, macOS 15.6, original Nano 33 BLE Sense on /dev/cu.usbmodem31101.
+# Terminal contents captured after each command, in order (the 'y' is the typed confirmation).
+
+➜ uv run python -m aiot_motion.release flash releases/motion-v1
+Release motion-v1 VALID (files, SHA-256, labels, schema, board).
+Plan:
+  1. upload releases/motion-v1/firmware/infer_nano.ino.bin to /dev/cu.usbmodem31101 (USB, supervised)
+  2. read what the board announces and require model_version=motion-v1, model_sha256=458f18b5d557253d...
+  3. require REPLAY STATUS OK on the golden vectors
+Continue? [y/N] y
+The board announces: model_version=motion-v1 model_sha256=458f18b5d557253d... replay=OK
+CONFIRMED: the board runs motion-v1 and replays its golden vectors. Log: flash-motion-v1-20261203T162230Z.log
+
+➜ uv run python -m aiot_motion.release flash releases/motion-v2 && uv run python -m aiot_motion.release status
+Release motion-v2 VALID (files, SHA-256, labels, schema, board).
+Plan:
+  1. upload releases/motion-v2/firmware/infer_nano.ino.bin to /dev/cu.usbmodem31101 (USB, supervised)
+  2. read what the board announces and require model_version=motion-v2, model_sha256=58a26ac09a038f63...
+  3. require REPLAY STATUS OK on the golden vectors
+Continue? [y/N] y
+The board announces: model_version=motion-v2 model_sha256=58a26ac09a038f63... replay=OK
+CONFIRMED: the board runs motion-v2 and replays its golden vectors. Log: flash-motion-v2-20261203T162445Z.log
+desired state    : motion-v2
+confirmed state  : motion-v2
+board announces  : motion-v2 / 58a26ac09a038f63... / replay OK
+
+➜ ./scripts/compile.sh firmware/infer_nano | grep 'Sketch uses' && uv run python -m aiot_motion.release build --version motion-v2-faulty --artifacts artifacts/motion-v2 && uv run python -m aiot_motion.release flash releases/motion-v2-faulty; uv run python -m aiot_motion.release status
+Sketch uses 184768 bytes (18%) of program storage space. Maximum is 983040 bytes.
+release written: releases/motion-v2-faulty
+validation: OK
+Release motion-v2-faulty VALID (files, SHA-256, labels, schema, board).
+Plan:
+  1. upload releases/motion-v2-faulty/firmware/infer_nano.ino.bin to /dev/cu.usbmodem31101 (USB, supervised)
+  2. read what the board announces and require model_version=motion-v2-faulty, model_sha256=58a26ac09a038f63...
+  3. require REPLAY STATUS OK on the golden vectors
+Continue? [y/N] y
+The board announces: model_version=motion-v2-faulty model_sha256=58a26ac09a038f63... replay=FAIL
+ACCEPTANCE REFUSED ['replay']. Log: flash-motion-v2-faulty-20261203T162528Z.log
+Go back to the last confirmed release: python -m aiot_motion.release flash releases/<previous version>
+desired state    : motion-v2-faulty
+confirmed state  : None
+board announces  : motion-v2-faulty / 58a26ac09a038f63... / replay FAIL
+
+➜ uv run python -m aiot_motion.release flash releases/motion-v1 && uv run python -m aiot_motion.release status
+Release motion-v1 VALID (files, SHA-256, labels, schema, board).
+Plan:
+  1. upload releases/motion-v1/firmware/infer_nano.ino.bin to /dev/cu.usbmodem31101 (USB, supervised)
+  2. read what the board announces and require model_version=motion-v1, model_sha256=458f18b5d557253d...
+  3. require REPLAY STATUS OK on the golden vectors
+Continue? [y/N] y
+The board announces: model_version=motion-v1 model_sha256=458f18b5d557253d... replay=OK
+CONFIRMED: the board runs motion-v1 and replays its golden vectors. Log: flash-motion-v1-20261203T162600Z.log
+desired state    : motion-v1
+confirmed state  : motion-v1
+board announces  : motion-v1 / 458f18b5d557253d... / replay OK

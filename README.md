@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-**13 hands-on labs, one per chapter, for building AI-powered IoT systems from the sensor up to the cloud.**
+Hands-on labs for building IoT systems and deploying TinyML models. Chapters 7–8 and 9–10 each share a lab.
 
 This is the companion lab repository for *AIoT Engineering* by Walid Abdaoui, published by Elektor. Each lab is full runnable code: Docker stacks, real firmware for real boards, and a step-by-step procedure with expected output at every stage. Read this page before starting any lab.
 
@@ -18,11 +18,11 @@ This is the companion lab repository for *AIoT Engineering* by Walid Abdaoui, pu
 - [Something is wrong](#something-is-wrong)
 - [License](#license)
 
-Every lab folder is self-contained: its own README, its own Docker Compose file or PlatformIO project, its own `tests/smoke.sh`. `cd` into a lab's folder and everything you need to run it is right there.
+Open each lab README for the procedure. Run the five motion labs from the shared `tinyml-motion/` workspace so that each step can find the outputs of the previous one.
 
 ## Before you start: prerequisites
 
-Docker, Python, Node.js, an ESP32-S3, a Nano 33 BLE Sense, a Raspberry Pi, depending on which labs you run. None of them are needed all at once, and no lab in Part I needs more than a laptop plus Docker.
+Install the tools for the lab you plan to run. The Docker stacks, ESP32-S3 exercises and Nano motion pipeline have separate requirements.
 
 **[See the full prerequisites and per-lab hardware/software list →](./docs/prerequisites.md)**
 
@@ -50,7 +50,7 @@ Not a per-OS startup guide, but a technical explainer for a technology used acro
 
 ## Labs 1 to 13
 
-Each row links to that lab's own `README.md`, the full self-contained procedure with every command, every expected output, and its own troubleshooting table.
+Follow the lab READMEs in order for the motion pipeline. The audio dataset exercise remains available as a separate Lab 7 exercise.
 
 | Lab | Chapter | What you build | Folder |
 | :--- | :--- | :--- | :--- |
@@ -60,23 +60,35 @@ Each row links to that lab's own `README.md`, the full self-contained procedure 
 | 4 | Chapter 4: IoT Security | Build a two-level PKI from scratch, issue a certificate to each device, establish mutual TLS, and test what happens when identity or authorization rules are broken. | [ch04-pki-security/](./ch04-pki-security/README.md) |
 | 5 | Chapter 5: Edge Computing & Digital Twins | Build a Device Twin and close the loop between the platform's desired state and the device's reported state. | [ch05-edge-device-twin/](./ch05-edge-device-twin/README.md) |
 | 6 | Chapter 6: AIoT Data-Intensive Systems | Stream real IMU measurements from an Arduino Nano 33 BLE Sense through USB and Node-RED into an event pipeline and TimescaleDB, then observe the data live. | [ch06-imu-streaming/](./ch06-imu-streaming/README.md) |
-| 7 | Chapter 7: EDA and Dataset Preparation | Explore raw sensor data, detect missing values, outliers, imbalance, drift, and inconsistent samples, then produce a clean and reproducible dataset for the next chapters. | [ch07-eda-dataset-preparation/](./ch07-eda-dataset-preparation/README.md) |
-| 8 | Chapter 8: Signal Processing and Feature Extraction | Record motion (still, tilt, shake) and spoken-word audio ("start", "stop") on a Nano 33 BLE Sense, then compare their waveforms, spectra, and features across repeated trials. | `to do` |
-| 9 | Chapter 9: Machine Learning Fundamentals | Build transparent regression and classification models with exported parameters, reproduce inference in C, and test numerical parity. Specification only. | `to do` |
-| 10 | Chapter 10: Building and Evaluating TinyML Models | Compare a conventional classifier with a small neural network on leakage-free sensor splits, extended with Isolation Forest. Specification only. | `to do` |
-| 11 | Chapter 11: TinyML Runtimes and Model Optimization | Inspect graphs and tensors, create float and int8 model artifacts, and define a controlled LiteRT Micro benchmark on ESP32-S3. Specification only. | `to do` |
-| 12 | Chapter 12: Embedded Inference and Deployment | Deploy the exact Lab 11 artifact to ESP32-S3, verify deterministic replay parity, and then exercise real acquisition. Specification only. | `to do` |
-| 13 | Chapter 13: Edge MLOps | Build versioned model packages, reject an invalid update, and demonstrate recovery and rollback. Specification only. | `to do` |
+| 7–8 | Understanding and Preparing Sensor Data, Signal Processing and Feature Extraction | Check accelerometer captures, cut 256-sample windows and export four features per window. | [Lab 7–8](./ch07-08-acceleration-features/README.md) |
+| 9–10 | Machine Learning Fundamentals, Building and Evaluating TinyML Models | Split by session, compare models and export a trained FP32 classifier with its preprocessing. | [Lab 9–10](./ch09-10-motion-classifier/README.md) |
+| 11 | TinyML Runtimes and Model Optimization | Convert the classifier to INT8, compare predictions and generate firmware headers with golden vectors. | [Lab 11](./ch11-int8-quantization/README.md) |
+| 12 | Embedded Inference and Deployment | Compile for the Nano 33 BLE Sense, replay the golden vectors and classify gestures live. | [Lab 12](./ch12-nano-deployment/README.md) |
+| 13 | Edge MLOps | Package versions, validate digests, verify an update over USB and restore a previous release. | [Lab 13](./ch13-edge-model-update/README.md) |
+
+**Additional Lab 7 exercise.** Explore and prepare an audio dataset. [Audio dataset EDA](./ch07-eda-dataset-preparation/README.md)
+
+### Start the motion pipeline
+
+From the repository root, set up the shared workspace once.
+
+```sh
+cd tinyml-motion
+./scripts/setup.sh
+```
+
+With the supplied recordings, Labs 7–8 through 11 run without a board. Use an original Nano 33 BLE Sense or a Rev2 for on-device work in Labs 12 and 13. The reference runs used the original board. [Workspace and installation](./tinyml-motion/README.md) · [Validation records](./tinyml-motion/docs/VALIDATION.md)
+
 
 ## Conventions
 
-Code is set in monospace in the book and lives here in full: every Dockerfile, config, script, and dashboard. Every lab ships a `tests/smoke.sh`. Run it bare for a fast structural check, or `FULL=1 ./tests/smoke.sh` to actually bring the stack up and verify it end to end. This is a good way to confirm your environment works before doing a lab by hand.
+The numbered lab folders contain procedures and reference material. Use the commands in each README to run its checks. The motion workspace contains the shared firmware, notebooks, dataset and tests.
 
 Numbers in this book are stated precisely on purpose. A lab's README prints a real measurement, not an illustrative round number, and says so when a number is from one run on one machine rather than a specification.
 
 ## Something is wrong
 
-Every lab ships mistakes eventually. Found one? [Open an issue](../../issues) on this repository.
+Every lab ships mistakes eventually. Found one? [Open an issue](https://github.com/wld-code/AIoTEngineeringLabs/issues) on this repository.
 
 ## License
 

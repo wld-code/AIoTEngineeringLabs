@@ -1,0 +1,8 @@
+# Line endings: LF everywhere, even on Windows (Git for Windows checks out CRLF by default,
+# which breaks the bash scripts and the parsing of config/versions.lock).
+* text=auto eol=lf
+*.sh text eol=lf
+config/versions.lock text eol=lf
+# Data and evidence: bytes kept as recorded (SHA-256 digests, original CSV manifests).
+*.csv -text
+*.jsonl -text

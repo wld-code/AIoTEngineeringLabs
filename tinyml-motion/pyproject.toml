@@ -1,0 +1,41 @@
+[project]
+name = "aiot-motion"
+version = "0.1.0"
+description = "AIoT Engineering, Labs 7-8 to 13: motion classification on the Arduino Nano 33 BLE Sense"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Walid Abdaoui" }]
+# TensorFlow 2.21 ships wheels for Python 3.10 to 3.13 only;
+# NumPy 2.5 and SciPy 1.18 need Python >= 3.12. Hence 3.12 to 3.13.
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    # Signals, data, figures
+    "numpy>=2.3,<3",
+    "scipy>=1.16,<2",
+    "pandas>=2.3,<4",
+    "matplotlib>=3.10,<4",
+    # Training, conversion and the desktop interpreter
+    "scikit-learn>=1.7,<2",
+    "tensorflow==2.21.0",
+    "ai-edge-litert==2.4.0",
+    # Talking to the board
+    "pyserial>=3.5,<4",
+    # Notebooks (Labs 7-8, 9-10, 11)
+    "jupyterlab>=4.4,<5",
+    "ipykernel>=6.29",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.4", "nbmake>=1.5"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aiot_motion"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The TF converter warns about input statistics of the INT8 model; harmless here.
+filterwarnings = ["ignore:Statistics for quantized inputs:UserWarning"]

@@ -1,0 +1,22 @@
+{
+  "seed": 2027,
+  "epochs": 300,
+  "optimizer": "adam lr=0.01",
+  "batch_size": 16,
+  "architecture": "4 -> Dense 8 ReLU -> Dense 3 softmax",
+  "params": 67,
+  "l2": 0.03,
+  "train_sessions": [
+    "s01",
+    "s02",
+    "s03",
+    "s04"
+  ],
+  "test_session": "s05",
+  "features_file": "results/lab07-08/features.csv",
+  "versions": {
+    "python": "3.12.7",
+    "tensorflow": "2.21.0",
+    "numpy": "2.5.5"
+  }
+}

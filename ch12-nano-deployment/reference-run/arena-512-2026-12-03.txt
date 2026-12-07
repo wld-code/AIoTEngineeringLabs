@@ -1,0 +1,6 @@
+# host_utc=2026-12-03T16:17:43+00:00
+# firmware=infer_nano 0.2.0 board_revision=original imu=LSM9DS1
+# model_version=motion-v1
+# model_sha256=458f18b5d557253d9706be1cba0fa1bd954f7a0f6e3dd798a70e57a298c8c2b0
+# model_bytes=2136 arena_size=512
+ERROR init=AllocateTensors

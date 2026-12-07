@@ -1,0 +1,18 @@
+# firmware=infer_nano 0.2.0 board_revision=original imu=LSM9DS1
+# model_version=motion-v2-faulty
+# model_sha256=58a26ac09a038f63cb5ecca5b51fb6c4676e82e07c67c7be03ff4d22da7cc9a6
+# model_bytes=2752 arena_size=4096 arena_used=836
+# commands: R = replay the golden vectors, L = live on/off
+REPLAY begin
+name,rms,crest,dominant_hz,band_power,features,xq,yq,class,expected,feat_us,invoke_us,status
+s05_stationary_t01@0,0.0008959,3.54686,6.8082,0.000000608,OK,24lsb,21lsb,stationary,stationary,668,196,MISMATCH
+s05_stationary_t01@1024,0.0005442,3.04771,9.0763,0.000000063,OK,35lsb,10lsb,stationary,stationary,668,196,MISMATCH
+s05_periodic_t01@0,0.0902025,2.67306,1.3611,0.007496708,OK,25lsb,4lsb,periodic,periodic,636,225,MISMATCH
+s05_periodic_t01@1024,0.1098541,2.34728,1.3613,0.011481862,OK,17lsb,2lsb,periodic,periodic,647,213,MISMATCH
+s05_impact_t01@0,0.0033917,6.38233,7.7097,0.000001503,OK,53lsb,23lsb,impact,impact,665,196,MISMATCH
+s05_impact_t01@1024,0.0031336,7.71840,6.8042,0.000001569,OK,91lsb,10lsb,impact,impact,620,241,MISMATCH
+synthetic_constant,0.0000000,0.00000,0.0000,0.000000000,OK,0lsb,0lsb,stationary,stationary,174,196,OK
+synthetic_sine_2hz,0.0709667,1.50018,1.8169,0.004999634,OK,0lsb,0lsb,periodic,periodic,623,241,OK
+REPLAY SUMMARY n=8 ok=2 feat_us_max=668 invoke_us_max=241
+REPLAY STATUS FAIL
+# checks {'version': True, 'sha256': True, 'replay': False}

@@ -1,0 +1,25 @@
+# AIoT Engineering, Labs 7-8 to 13: pinned Arduino and TFLM toolchain.
+# Format: KEY=VALUE, read by scripts/setup.sh. Never use "latest" or a branch name.
+
+ARDUINO_CLI_VERSION=1.5.1
+# Official SHA-256 values: 1.5.1-checksums.txt of the arduino/arduino-cli v1.5.1 GitHub release
+ARDUINO_CLI_MACOS_ARM64_SHA256=cb952e8c1621c95ef5f1d17831c945e3d0ec5973f89c557a7ec8feb9c4f7d4c9
+ARDUINO_CLI_MACOS_64BIT_SHA256=c982e940027996bea9901050e95fae99c59c1dcfee54beedecaf28141e7bf2e7
+ARDUINO_CLI_LINUX_64BIT_SHA256=28a8e119c498a25607821c36cb2dc49e8463941b261a0d99091baa7bc692dd2b
+ARDUINO_CLI_LINUX_ARM64_SHA256=1e69e077479f300614d4551334e0a33f08ee40b04315d83b8e7e0e94f0d0ee62
+ARDUINO_CLI_WINDOWS_64BIT_SHA256=fabe42e0eb04d00e776a66178299ff95a46c623dbc260f997e58fd514853dd40
+
+ARDUINO_CORE=arduino:mbed_nano@4.6.0
+ARDUINO_FQBN=arduino:mbed_nano:nano33ble
+
+# Arduino Library Manager libraries (exact version) and the commit of the matching tag (traceability)
+LIB_ARDUINO_LSM9DS1=Arduino_LSM9DS1@1.1.1
+LIB_ARDUINO_LSM9DS1_SHA=57b2b31905eba86b619484263bc5bfee944e56ee
+LIB_ARDUINO_BMI270_BMM150=Arduino_BMI270_BMM150@1.2.4
+
+# Official TensorFlow Lite Micro library for Arduino (archived repository, no tag)
+TFLM_ARDUINO_REPO=https://github.com/tensorflow/tflite-micro-arduino-examples.git
+TFLM_ARDUINO_COMMIT=7948b85e020470a30a83bf00e10fc43b486bfcba
+
+# Python: see .python-version, pyproject.toml and uv.lock
+PYTHON_VERSION=3.12.7

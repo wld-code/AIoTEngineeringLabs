@@ -1,0 +1,13 @@
+# Arduino CLI configuration for this workspace.
+# The directories (core, libraries, downloads) are set by the ARDUINO_DIRECTORIES_*
+# variables in scripts/arduino.sh: they point to .arduino/ inside this folder and
+# leave the user's own Arduino installation untouched.
+board_manager:
+  additional_urls: []
+library:
+  enable_unsafe_install: false
+build_cache:
+  compilations_before_purge: 10
+updater:
+  enable_notification: false
+locale: en
