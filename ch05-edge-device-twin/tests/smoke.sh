@@ -8,7 +8,7 @@
 #         reflected correctly), then tears down.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-source "$HERE/../../../tests/_smoke_lib.sh"
+source "$HERE/../../tests/_smoke_lib.sh"
 smoke_lab_dir "$HERE/.."
 smoke_validate_compose
 

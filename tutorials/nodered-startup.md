@@ -2,40 +2,40 @@
 
 # Tutorial T6: Node-RED startup (Windows, macOS, Linux)
 
-Node-RED shows up in this book two different ways, and knowing which one a given lab uses saves you from debugging the wrong thing. In Labs 1 and 5, Node-RED runs inside Docker alongside the rest of that lab's stack, you never install anything for it directly, `docker compose up` brings it up and you just open a browser. In Lab 6, Node-RED runs natively on the host, installed with `npm`, because that lab needs direct access to a USB serial port, and Docker on macOS and on OrbStack does not reliably pass a host serial device through to a Linux container. This tutorial covers both paths, plus the concepts that apply to either one: what a flow actually is, what Deploy does, and the one real bug this book's own labs ran into that is worth knowing about before you hit it yourself.
+Node-RED shows up in this book two different ways, and knowing which one a given lab uses saves you from debugging the wrong thing. In Labs 1 and 5, Node-RED runs inside Docker alongside the rest of that lab's stack, you never install anything for it directly, `docker compose up` brings it up and you just open a browser. In Lab 6 and the Lab 7 audio exercise, Node-RED runs natively on the host, installed with `npm`, because both labs need direct access to a USB serial port, and Docker on macOS and on OrbStack does not reliably pass a host serial device through to a Linux container. This tutorial covers both paths, plus the concepts that apply to either one: what a flow actually is, what Deploy does, and the one real bug this book's own labs ran into that is worth knowing about before you hit it yourself.
 
-**Time:** 15 to 20 minutes. **You need:** Tutorial T1 (Docker) for the container path, or Node.js 18 or newer for the native path.
+**Time:** 15 to 20 minutes. **You need:** Tutorial T1 (Docker) for the container path, or Node.js 22.9 or newer for the native path.
 
 ## What Node-RED actually is
 
 Node-RED is flow-based programming for wiring together hardware, APIs, and online services, running on Node.js. You do not write a program top to bottom, you drag **nodes** onto a canvas and connect them with wires. Each node does one small thing, read from a serial port, parse JSON, insert a database row, publish to MQTT, and a message flows left to right through the wires between them. A collection of connected nodes is a **flow**, shown on one tab in the editor, and a Node-RED instance can hold several flows on several tabs at once, all running concurrently.
 
-This is a genuinely different way to structure logic than writing a Python or C script, and it earns its place in this book for one specific reason: it is very fast to build and change a pipeline that mostly moves data between systems, a serial port to a database, an MQTT topic to a dashboard, without writing much code at all. It is a poor fit for anything computationally heavy or algorithmically dense, which is exactly why Lab 7's FFT and Butterworth filtering stays in a plain Python script instead of a Node-RED flow.
+Use Node-RED for the serial and dashboard flows in Labs 6 and 7. The motion workspace computes the window features and FFT in Python. [Motion workspace](../tinyml-motion/README.md)
 
 ## Path A: Node-RED inside Docker (Labs 1 and 5)
 
-Nothing to install here beyond Docker itself, Tutorial T1. Each lab's `docker-compose.yml` already pulls or builds a Node-RED image, and its flow is either baked into the image or bind-mounted from the lab's own folder, so `docker compose up -d` brings up a fully configured instance.
+Install Docker with Tutorial T1 and start the chosen stack from its own directory.
 
 ```sh
 cd ch01-mosquitto-nodered   # or ch05-edge-device-twin
 docker compose up -d
 ```
 
-Open `http://localhost:1880`. You land in the editor with that lab's flow already loaded, imported and deployed for you. Follow the lab's own README from here, it tells you exactly what to click.
+Open `http://localhost:1880`. On a fresh checkout, import and deploy the Lab 1 flow from the editor. Lab 5 loads its own flow from the Compose configuration. [Lab 1 procedure](../ch01-mosquitto-nodered/README.md) · [Lab 5 procedure](../ch05-edge-device-twin/README.md)
 
 [FIGURE T6-01: Node-RED editor open in a browser, a lab's flow already loaded on the canvas]
 Type: screenshot
 Source: TODO, capture during setup
 
-## Path B: Node-RED on the host (Lab 6, and any lab needing real hardware)
+## Path B: Node-RED on the host (Lab 6 and the Lab 7 audio exercise)
 
-Install this way only when a lab's README specifically says so, currently Lab 6, because it needs to open a USB serial port directly.
+Install this way only when a lab's README specifically says so. Use it for Lab 6 and the Lab 7 audio exercise, which open the USB serial port directly.
 
 ### Windows 10/11
 
 Run everything below from the WSL2 Ubuntu terminal set up in Tutorial T1, not PowerShell. One real caveat specific to Node-RED on hardware labs: WSL2 does not expose Windows USB devices to its Linux environment by default. If a lab needs the board's serial port from inside WSL2, install `usbipd-win` on the Windows side first and attach the device with `usbipd attach --wsl`, or simpler for a single lab session, run Node-RED directly from a native Windows Node.js install instead of WSL2 for that one lab.
 
-1. Install Node.js 18 or newer from nodejs.org, or with `winget install OpenJS.NodeJS.LTS`.
+1. Install Node.js 22.9 or newer from nodejs.org, or with `winget install OpenJS.NodeJS.LTS`.
 2. Verify:
    ```powershell
    node --version
@@ -50,12 +50,12 @@ node --version
 npm --version
 ```
 
-Node 18 or newer is what Node-RED 5 expects. If you already have an older Node installed for something else, use `nvm` to keep versions separate rather than fighting a system-wide upgrade.
+Node.js 22.9 or later is what Node-RED 5 expects. If you already have an older Node installed for something else, use `nvm` to keep versions separate rather than fighting a system-wide upgrade.
 
 ### Linux (Ubuntu/Debian shown)
 
 ```sh
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt-get install -y nodejs
 node --version
 npm --version

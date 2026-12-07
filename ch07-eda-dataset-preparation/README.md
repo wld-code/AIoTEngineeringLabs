@@ -16,7 +16,7 @@ graph TD
     F --> H[Jupyter notebook: EDA + windowing]
 ```
 
-Recording is a request/response exchange over the same serial line, not a continuous stream: Node-RED sends one byte, the board replies with one full recording, then both sides wait for the next request. See [Lab 7: Sound EDA Concepts](../tutorials/lab07-sound-eda-concepts.md) for why the data is structured this way and what EDA and windowing mean for a signal like this one.
+Recording is a request/response exchange over the same serial line, not a continuous stream: Node-RED sends one byte, the board replies with one full recording, then both sides wait for the next request. The notebook explores each recording in short windows so you can compare how its statistics change over time.
 
 ## Requirements
 
@@ -36,7 +36,7 @@ Estimated time: about 45 minutes, including a full 20-recording session. The not
 
 ### 1. Flash the board
 
-Run these commands from `ch07-eda-dataset-prep`.
+Run these commands from `ch07-eda-dataset-preparation`.
 
 ```sh
 arduino-cli board list
@@ -54,7 +54,7 @@ Close any serial monitor connected to the board before the next step. Node-RED n
 
 ### 2. Start Node-RED
 
-Run these commands from `ch07-eda-dataset-prep/nodered`.
+Run these commands from `ch07-eda-dataset-preparation/nodered`.
 
 ```sh
 npm install
@@ -79,7 +79,7 @@ Repeat for `Record: electronics`, `Record: machines`, and `Record: iot`. Each in
 
 Clicking twenty times by hand works, and is worth doing at least once to see the mechanism. `record_dataset.py` automates it: it fires each inject node over Node-RED's HTTP API and, in the same step, speaks the matching word with macOS's `say`, so the sound and the board's capture window line up without a person clicking and talking at the same time.
 
-Run this from `ch07-eda-dataset-prep`, with Node-RED already running and freshly started (so its per-category counters begin at zero):
+Run this from `ch07-eda-dataset-preparation`, with Node-RED already running and freshly started (so its per-category counters begin at zero):
 
 ```sh
 python3 record_dataset.py
@@ -103,7 +103,7 @@ On Linux or Windows, replace the `say` call in `record_dataset.py` with another 
 
 ### 5. Run the notebook
 
-Run these commands from `ch07-eda-dataset-prep/notebook`.
+Run these commands from `ch07-eda-dataset-preparation/notebook`.
 
 ```sh
 python3 -m venv .venv

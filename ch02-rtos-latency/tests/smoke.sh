@@ -8,7 +8,7 @@
 # ESP-IDF install needed) if available, else via `idf.py` if that's on PATH.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-source "$HERE/../../../tests/_smoke_lib.sh"
+source "$HERE/../../tests/_smoke_lib.sh"
 smoke_lab_dir "$HERE/.."
 
 # Both firmware variants are ESP-IDF projects (top-level CMakeLists + main/),

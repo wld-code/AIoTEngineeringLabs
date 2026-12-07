@@ -141,7 +141,7 @@ Source: TODO, capture during setup
 
 ## A note for Windows readers: which shell to run the labs in
 
-Every lab's commands in this repository are POSIX shell (`cd`, `chmod +x`, `./script.sh`), written for macOS and Linux. On Windows, run them from the WSL2 Ubuntu terminal you just set up, not PowerShell or `cmd.exe`. With WSL integration enabled in Docker Desktop, step 4 above, `docker compose` commands issued from WSL2 talk directly to the same engine. The shell scripts each lab ships, `tests/smoke.sh`, `pki/*.sh`, and others, run natively with no translation needed.
+Run Docker-based lab commands from the WSL2 Ubuntu terminal. With Docker Desktop’s WSL integration enabled, `docker compose` uses the Docker Desktop engine. The motion labs use Git Bash and their own setup script. [Motion installation](../tinyml-motion/docs/INSTALLATION.md)
 
 ## Next
 

@@ -65,7 +65,7 @@ The book's firmware sits in two camps. Both target the same hardware.
 | Toolchain     | Used by                          | Install                          |
 |---------------|----------------------------------|----------------------------------|
 | **ESP-IDF**   | Lab 2, Lab 4                      | `~/esp/esp-idf` + `source export.sh` |
-| **PlatformIO**| Lab 13 firmware-esp32s3, Lab 14 firmware-esp32s3-espnn | `pip3 install --user --break-system-packages platformio` |
+| **PlatformIO**| Lab 2 alternative | `pip3 install --user --break-system-packages platformio` |
 
 PlatformIO's `framework = espidf` builds *also* download and use ESP-IDF
 internally, it just lives in `~/.platformio/packages/`. The two installs don't
@@ -110,17 +110,15 @@ idf.py -p /dev/ttyACM3 monitor              # Ctrl-] to exit
 
 Or as one shot: `idf.py -p /dev/ttyACM3 flash monitor`.
 
-### B. PlatformIO project (Lab 13 / Lab 14 example)
+### B. PlatformIO project (Lab 2 example)
 
 ```sh
-cd ch11-tflm-deployment/firmware-esp32s3
-
-pio run                                     # build
-pio run -t upload --upload-port /dev/ttyACM3
-pio device monitor -p /dev/ttyACM3 -b 115200
+cd ch02-rtos-latency/superloop
+pio run
+pio run -t upload -t monitor
 ```
 
-Or as one shot: `pio run -t upload -t monitor`.
+For the FreeRTOS variant, use `ch02-rtos-latency/freertos/`. The motion labs use the pinned Nano toolchain. [TinyML motion workspace](../tinyml-motion/README.md)
 
 ## 5. Per-lab status table (verified on 2026-05-09)
 
@@ -129,8 +127,6 @@ Or as one shot: `pio run -t upload -t monitor`.
 | 2.1 (polling super-loop) | `ch02-rtos-latency/superloop/`      | ESP-IDF    | ✓      | ✓       | Busy-polling `app_main` `while(1)`, no `vTaskDelay`. Prints a `REPORT` line every 5 s, and `cpu_idle` stays at 0.0 % by design. |
 | 2.1 (FreeRTOS)   | `ch02-rtos-latency/freertos/`             | ESP-IDF    | ✓      | ✓       | Same workload split across four tasks. Prints a `REPORT` line every 5 s, and `cpu_idle` runs near 99 % with correct priorities. Use `pio run -t upload -t monitor` in one step, see the lab README for why. |
 | 4.1 (PKI / mTLS) | `ch04-pki-security/`                      | n/a        | n/a    | n/a      | No firmware, no board. A Root CA, an Intermediate CA, and a Mosquitto broker in Docker, plus a Python publisher that simulates the device. Nothing in this row to flash. |
-| 11.1 (ESP32-S3)  | `ch11-tflm-deployment/firmware-esp32s3/`  | PlatformIO | ⚠      | n/a      | `src/main.cpp` includes `gesture_model.h` which is produced by the host-side `make convert` step from the trained Keras model. Run the conversion in `ch11-tflm-deployment/` first, the header lands in `firmware-esp32s3/include/`. |
-| 12.1 (ESP32-S3 + ESP-NN) | `ch12-runtime-benchmark/firmware-esp32s3-espnn/` | PlatformIO | ⚠ | n/a  | Same `gesture_model.h` requirement as Lab 11. Once that header exists, `pio run -t upload -t monitor` is the full flow, and the firmware writes a CSV row per inference to serial. |
 
 ### What "Builds ✓ Flashes ✓" means
 
@@ -138,13 +134,6 @@ I built the firmware with `idf.py build`, flashed it to a real ESP32-S3-DevKitC-
 (8 MB PSRAM variant, MAC `1C:DB:D4:75:87:DC`) over `/dev/ttyACM3`, opened a
 serial monitor, and verified the expected output appeared. Reproducible from
 this guide alone.
-
-### What "⚠" means
-
-Either an artefact is missing from the repo (gitignored or generated host-side)
-or flashing has irreversible consequences (secure boot fuses). The lab
-procedure tells you how to bridge the gap, and this guide refuses to flash
-blind.
 
 ## 6. Bootloader entry, when auto-reset doesn't work
 
@@ -167,7 +156,6 @@ boot the new firmware.
 | `Permission denied: '/dev/ttyACM3'` | User not in `dialout` | `sudo usermod -aG dialout $USER` then re-login |
 | `A serial exception error occurred: could not open port`  | Another process holds the port (Arduino IDE, stale `idf.py monitor`) | `fuser /dev/ttyACM*` to find it, then kill it |
 | `Detecting chip type... unknown` | Bootloader not entered | Use the manual BOOT+RESET sequence (§6) |
-| `error: failed to read ELF`, `gesture_model.h: No such file or directory` | Lab 13 / Lab 14 model header missing | Run the lab's host-side `make convert` step first |
 | Garbled serial at 115200 bps | Wrong baud, or the wrong USB port (UART instead of USB on the DevKitC) | Set baud 115200 explicitly, and switch to the USB port (closer to the antenna) |
 | `Brownout detector was triggered` and reboot loop | USB cable too long / underpowered hub | Try a different cable, or plug into a powered hub or directly into the host |
 | `idf.py: command not found` | `export.sh` not sourced in this shell | `source ~/esp/esp-idf/export.sh` once per shell |
@@ -205,8 +193,7 @@ above is what `tests/smoke.sh` could call without pulling in a 200 MB framework.
   attaches GDB. No extra hardware needed.
 - **The other DevKitC variants**: ESP32-S3-DevKitC-1**N8** has 8 MB flash and
   no PSRAM. **N8R8** is what the book targets (8 MB flash plus 8 MB PSRAM).
-  The cheap clones often ship as N8R2 (2 MB PSRAM), which means Lab 17's
-  vision buffers won't fit. Read the chip identity printed by
+  An N8R2 has 2 MB PSRAM. Read the chip identity printed by
   `esptool chip_id`, the `Embedded PSRAM 8MB` line tells you which variant
   you have.
 
@@ -219,7 +206,4 @@ If you completed §1, §3, §4-A on the user's bench, you have:
 - A successfully flashed Lab 2 firmware running on the board
 - Serial output flowing back at 115200 baud
 
-Everything in Parts I and II of the book that requires this chip works the
-same way from here. The Part IV labs (13, 14) layer model conversion on top
-of the same flash pipeline, and once you have your `gesture_model.h`, the
-workflow is identical.
+The [Lab 2 README](../ch02-rtos-latency/README.md) gives the measurement procedure and the expected serial output.

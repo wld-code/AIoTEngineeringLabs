@@ -4,7 +4,7 @@
 
 # Tutorial T4: Raspberry Pi startup (Windows, macOS, Linux)
 
-Gets a Raspberry Pi from a bare board to running Docker and reachable over SSH. It is used as an edge host in Lab 16 (the industrial capstone's PLC-bridged edge tier). None of Labs 1 to 5 need a Pi, they run on your laptop, but if you are equipping the bench for the whole book, do this once.
+Set up a Raspberry Pi as an optional Docker host you can reach over SSH.
 
 **Time:** 20 to 30 minutes, mostly unattended (imaging and first boot). **You need:** a Raspberry Pi 4 or 5 with 4 GB or more RAM recommended, see the book's Lab BOM master, a microSD card of 16 GB or more, a card reader, and a second computer (Windows, macOS, or Linux) to prepare the card. A separate monitor and keyboard for the Pi are optional. This tutorial sets up headless, SSH-only access.
 
@@ -105,7 +105,7 @@ Source: TODO, capture during setup
 
 ## 6. Optional: run a local LLM with Ollama
 
-No lab currently requires this on the Pi specifically, Lab 15's local-LLM lab runs Ollama on a laptop instead, but the same install works here if you would rather host it on the Pi:
+For an optional local Ollama installation, run the following commands:
 
 ```sh
 curl -fsSL https://ollama.com/install.sh | sh
@@ -125,8 +125,8 @@ Start with the 0.5B model on a Pi 4. Only try a larger one after the small model
 | `Permission denied (publickey,password)` | Username or password typo, or you set up key-only auth and have no matching private key | Re-check the username and password set in Imager, or copy your public key into OS Customisation and SSH with `-i` pointing at the matching private key |
 | `docker: permission denied` after install | Group membership not yet active in this SSH session | Run `newgrp docker`, or disconnect and reconnect SSH |
 | Docker install script fails with an unsupported architecture message | Very old Raspberry Pi OS release | Run `sudo apt-get full-upgrade` (step 4) first, then retry the Docker install |
-| Everything is slow, or containers get OOM-killed | Pi has 2 GB RAM or less running a multi-service stack | Use a 4 GB or larger Pi for Lab 16's three-line stack. Run fewer services at once otherwise. |
+| Everything is slow, or containers get OOM-killed | Pi has 2 GB RAM or less running a multi-service stack | Run fewer services or move the stack to the development computer. |
 
 ## Next
 
-Your Pi is running Docker over SSH. It is ready to be an edge host for [Lab 16](../ch16-industrial-mlops-capstone/README.md). Back to the [labs README](../README.md) for the full lab list.
+Your Pi is running Docker over SSH. See the [lab index](../README.md) for the hardware required by each lab.
